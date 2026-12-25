@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>策略详解 · ALPHA R1 · 穿石 Stoneflow</title>
+  <link rel="stylesheet" href="r1-story.css">
+</head>
+<body>
+<main id="r1-story">
+  <div class="rs-index">
+    <strong>ALPHA <i>R1</i></strong>
+    <div id="rs-nav" role="navigation" aria-label="策略详解目录"></div>
+    <a class="rs-cta" href="evaluation.html">查看策略评价</a>
+  </div>
+  <div id="rs-pages">
+    <noscript>需要开启 JavaScript 才能查看策略图表与切换汇报章节。</noscript>
+    <p id="rs-error" role="alert" hidden>未能载入四策略的研究数据。请重新生成 R1 报告。</p>
+    <section id="overview" data-label="组合目标">
+      <div class="rs-heading">01　/　组合目标 <span>穿石实验室　·　美股多空</span></div>
+      <div class="rs-lead">
+        <div>
+          <h1>ALPHA <em>R1</em><span>美股多策略组合</span></h1>
+          <p>四种选股策略构成主动组合 V0。我们用 90% 的资金持有 V0，另用 10% 配置美股大盘，目标是控制波动和回撤。</p>
+        </div>
+        <figure aria-label="V10 每月配置九成 V0 与一成美股市场">
+          <div class="rs-ring"><strong>V10</strong><small>组合配置</small></div>
+          <figcaption><span>90% 主动组合 V0</span><span>10% 美股大盘</span></figcaption>
+        </figure>
+      </div>
+      <div id="rs-hero" class="rs-metrics"></div>
+      <p class="rs-caption">V10 开发期回测　·　2015.02 – 2025.11　·　130 个月　·　单边交易费 10 bp，未计大盘复制成本。</p>
+      <details><summary>讲解提示</summary>先看 V10 的波动和回撤。接下来用纯主动组合 V0 和相同大盘仓位的被动组合作为对照，最后检查这些收益在资金规模扩大后还能保留多少。</details>
+    </section>
+    <section id="strategies" data-label="四种选股信号">
+      <div class="rs-heading">02　/　选股与配置 <span>V10　·　占总本金的平均比例</span></div>
+      <h2>四种选股信号，按波动率分配资金</h2>
+      <p>每半年调整一次预算。过去 36 个月净交易损益的波动率越低，子策略分到的资金越多。</p>
+      <div class="rs-legs">
+        <div id="rs-list" role="group" aria-label="选择子策略"></div>
+        <div class="rs-panel" id="rs-detail" aria-live="polite"></div>
+      </div>
+      <p class="rs-caption">四项合计约占总本金的 90%。合并各策略对同一只股票的目标仓位后，账户只交易与现有持仓的差额。</p>
+      <details><summary>讲解提示</summary>依次看价格趋势、盈利预测和股数变化。最后一项用 OLS 估计收益，用 IPCA 识别共同风险。它占总本金一半以上，下一页看它给组合带来了多少风险。</details>
+    </section>
+    <section id="allocation" data-label="资金与风险" data-exhibit="budget">
+      <div class="rs-heading">03　/　风险贡献 <span>2015.02 – 2025.11　·　130 个月</span></div>
+      <h2>模型策略分得资金最多，风险贡献低于动量策略</h2>
+      <div class="rs-experiment"></div>
+      <div class="rs-jump"><a class="rs-cta" data-eval href="evaluation.html#view=budget">查看风险分解</a></div>
+      <details><summary>讲解提示</summary>在主动组合中，模型策略平均占资金的 62.45%，预测方差贡献为 18.54%。它与其他策略的负协方差降低了组合风险。切到 V10 后，分母换成总本金，风险也换成历史实现值。</details>
+    </section>
+    <section id="performance" data-label="收益与回撤">
+      <div class="rs-heading">04　/　收益与回撤 <span>2015.02 – 2025.11　·　单边 10 bp</span></div>
+      <h2 aria-live="polite">配置 10% 大盘仓位后，年化收益从 6.84% 升至 7.66%</h2>
+      <div class="rs-tools">
+        <div id="rs-legend"></div>
+        <div class="rs-switch" role="group" aria-label="图表类型"><button data-plot="nav" aria-pressed="true">净值</button><button data-plot="drawdown" aria-pressed="false">回撤</button></div>
+      </div>
+      <div id="rs-chart"></div>
+      <div id="rs-perf"></div>
+      <p class="rs-caption">V0 与大盘的月度超额收益相关系数约为 −0.13。被动对照持有 90% 现金和 10% 大盘。</p>
+      <details><summary>讲解提示</summary>先比 V10 与被动对照，说明主动选股的贡献。再切到回撤图，比 V10 与 V0。负相关有助于分散风险，但这种关系会改变。同期全部投资大盘的复合年化收益更高。</details>
+    </section>
+    <section id="costs" data-label="交易成本">
+      <div class="rs-heading">05　/　交易成本 <span>2015.02 – 2025.11　·　V10</span></div>
+      <h2>单边交易费率翻倍，复合年化收益降至 7.18%</h2>
+      <p>保持选股和资金分配规则不变，将单边费率从 0.10% 提到 0.20%，分别重算两个账户的持仓与损益。</p>
+      <div id="rs-cost"></div>
+      <div class="rs-audit">
+        <div><b>AI 辅助审查</b><p>独立 AI 助手复查跨月损益、订单和股数调整的计算逻辑。</p></div>
+        <div><b>修正成交假设</b><p>缺少有效报价时保留旧仓，避免把未成交的股票记为卖出。</p></div>
+        <div><b>核对日账与月账</b><p>修正后年化收益比上一版低约 7 个基点。我们采用更符合成交规则的 R1。</p></div>
+      </div>
+      <div class="rs-jump"><a class="rs-cta" href="evaluation.html#view=cost">查看费用对照</a></div>
+      <details><summary>讲解提示</summary>表格比较同一版 R1 在两个费率下的表现。下方是与旧版 K6 的差异，不能把修正带来的 7 个基点算作费率影响。下一步放宽资金规模，检查订单能否成交。</details>
+    </section>
+    <section id="execution" data-label="五日容量" data-exhibit="five">
+      <div class="rs-heading">06　/　五日容量 <span>2015.02 – 2025.11　·　成交模拟</span></div>
+      <h2>五日原单覆盖率先跌破 90%，净 Alpha 仍高于 3%</h2>
+      <div class="rs-experiment"></div>
+      <div class="rs-jump"><a class="rs-cta" data-eval href="evaluation.html#view=five">查看容量测试</a> <a class="rs-cta" href="evaluation.html#view=auction">查看竞价限额</a></div>
+      <details><summary>讲解提示</summary>先看左图。假设所有订单都能成交，成本模型给出的净 Alpha 归零点约为 56.5 亿美元。按五日成交条件，月初重置本金的账户最高通过 4,209 万美元，复投账户最高起始本金为 3,000 万美元。点「单股成交上限」讲解每日 1% 限额，再点「覆盖率计算」演示累计分母。FF6 Alpha 是剔除六类系统性风险后的超额收益。这里只报告已测档位，实际成交还取决于排队、市场深度与券源。</details>
+    </section>
+    <section id="loss" data-label="扩资损耗" data-exhibit="loss">
+      <div class="rs-heading">07　/　扩资损耗 <span>固定本金　·　3,000 万至 1 亿美元</span></div>
+      <h2>未成交订单是扩资后收益损失的主要来源</h2>
+      <div class="rs-experiment"></div>
+      <div class="rs-jump"><a class="rs-cta" data-eval href="evaluation.html#view=loss">查看损失分解</a></div>
+      <details><summary>讲解提示</summary>从 3,000 万扩大到 1 亿美元，年化净 FF6 Alpha 减少 27.59 个基点。其中净成本增加只占 0.81 个基点。未成交的空单改变了组合，影响延续到后面的月份。</details>
+    </section>
+    <section id="optimize" data-label="执行优化" data-exhibit="adjust">
+      <div class="rs-heading">08　/　执行优化 <span>固定本金　·　1 亿美元</span></div>
+      <h2>三种优化方案的原单覆盖率均低于 90%</h2>
+      <div class="rs-experiment"></div>
+      <div class="rs-jump"><a class="rs-cta" data-eval href="evaluation.html#view=adjust">对照执行方案</a></div>
+      <details><summary>讲解提示</summary>成本最小化方案完成了 98.78% 的新单，却只覆盖原始需求的 50.48%。因此我们仍用原始订单衡量容量，避免只靠缩小订单来提高完成率。</details>
+    </section>
+    <section id="conclusion" data-label="历史回放">
+      <div class="rs-heading">09　/　历史回放 <span>2026.01 – 09　·　9 个月</span></div>
+      <h2>2026 年前九个月，V10 累计收益为 6.25%</h2>
+      <div id="rs-oos"></div>
+      <div class="rs-callout"><b>保留四策略组合，扩资前先验证成交和券源。</b><p>V10 的月末最大回撤为 −0.49%。策略定稿晚于这段行情，结果仅作历史回放。2–9 月采用临时证券映射，仓库月账与课件的净值差异仍待核对。</p></div>
+      <div class="rs-jump"><a class="rs-cta" href="evaluation.html#sample=oos">查看回放明细</a><a id="rs-pair" class="rs-cta" href="strategies.html#project=alpha_r1&amp;tab=evolve&amp;month=2020-03&amp;via=story&amp;demo=compare">双模型复核 · 2020.03</a><a id="rs-monthly" class="rs-cta" href="strategies.html#project=alpha_r1&amp;tab=evolve&amp;via=story&amp;demo=monthly">月末定期复核</a></div>
+      <details><summary>讲解提示</summary>开发期与九个月回放分开讲。组合在这段历史里回撤较浅，但资金放大后，未成交订单和借券限制会损害表现。下一步验证真实成交和券源。双模型复核用 2020 年 3 月的压力情景。月末定期复核用双费率月账的最后一个月 2025 年 11 月。四项指标均未预警，试算把市场仓位从 10% 提到 15%，观察收益与回撤的取舍。冻结决定后可单独查看 2026 年九个月的回放。</details>
+    </section>
+    <aside class="rs-extra" aria-label="拓展实验">
+      <details id="netting"><summary>合并下单练习</summary>
+      <h2>按净持仓合并同一只股票的买卖需求</h2>
+      <p>假设本金为 100 万元。策略 A 用预算的 20% 做多某只股票，策略 B 用预算的 10% 做空同一只股票。先把目标相加，再与现有持仓比较。</p>
+      <div class="rs-order">
+        <div>
+          <label for="rs-budget">A 的本金 <output id="rs-a"></output></label>
+          <input type="range" id="rs-budget" min="0" max="100" value="60">
+          <label for="rs-held">账户现有持仓 <output id="rs-position"></output></label>
+          <input type="range" id="rs-held" min="-10" max="20" value="0">
+          <button id="rs-reset">重置示例</button>
+        </div>
+        <div id="rs-net" class="rs-panel" aria-live="polite"></div>
+      </div>
+      <p class="rs-caption">实际回测先逐股合并各策略目标，下一交易日收盘模拟成交。无有效报价时保留旧仓，未成交部分不收交易费。</p>
+      <a class="rs-cta" href="evaluation.html#view=net">查看合单节费</a>
+      </details>
+      <details id="maintenance"><summary>策略复核练习</summary>
+      <h2>市场波动触发复核</h2>
+      <p>固定四种选股信号，只检验市场仓位的变化。</p>
+      <div class="rs-demo">
+        <div class="rs-switch" aria-label="复核流程" role="group"><button data-demo="scan">市场巡检</button><button data-demo="proposal">预拟提案</button><button data-demo="test">运行对照</button><button data-demo="walk">逐月检验</button><button data-demo="value">成本试算</button></div>
+        <div id="rs-replay" aria-live="polite"></div>
+      </div>
+      <div class="rs-review-links"><a class="rs-cta" href="strategies.html#project=alpha_r1&amp;tab=evolve&amp;month=2020-03&amp;via=story&amp;demo=compare">双模型对照</a>
+      <a id="rs-live" class="rs-cta" href="strategies.html#project=alpha_r1&amp;tab=evolve&amp;month=2020-03&amp;via=story&amp;demo=live">现场 AI 复核</a>
+      <a id="rs-continue" class="rs-cta" href="strategies.html#project=alpha_r1&amp;tab=evolve&amp;month=2020-03&amp;via=story">到研究工作台继续实验</a></div>
+      </details>
+    </aside>
+  </div>
+  <nav id="rs-toc" hidden aria-label="选择汇报章节"></nav>
+  <div class="rs-controls" role="group" aria-label="汇报控制">
+    <div class="rs-progress" aria-hidden="true"><i id="rs-progress"></i></div>
+    <button id="rs-exit">退出汇报 <kbd>Esc</kbd></button>
+    <button id="rs-menu" aria-expanded="false" aria-controls="rs-toc">目录</button>
+    <button id="rs-notes" aria-pressed="false">备注 <kbd>N</kbd></button>
+    <button id="rs-full">全屏 <kbd>F</kbd></button>
+    <button id="rs-prev" aria-label="上一页">‹</button>
+    <output id="rs-page"></output>
+    <button id="rs-next" aria-label="下一页">›</button>
+  </div>
+</main>
+<script id="r1-data" type="application/json"></script>
+<script src="r1-story.js"></script>
+</body>
+</html>

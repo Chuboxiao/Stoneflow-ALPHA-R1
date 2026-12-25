@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ALPHA 多策略组合 · 穿石 Stoneflow</title>
+  <link rel="stylesheet" href="alpha.css">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="alpha.html" aria-label="穿石 Stoneflow 首页">
+      <svg viewBox="0 0 38 40" aria-hidden="true"><path d="M4 22C11 15 11 5 19 5S30 13 34 20C26 16 20 16 15 19S8 23 4 22Z" fill="currentColor"/><path d="M3 27Q10 29 18 24T35 24M6 32Q13 34 21 29T33 29M15 36Q18 36 24 33T29 33" stroke="currentColor" stroke-width="2.35" fill="none" stroke-linecap="round"/></svg>
+      <b>穿石</b><span>STONEFLOW</span>
+    </a>
+    <nav aria-label="穿石实验室">
+      <a href="alpha.html" aria-current="page">组合总览</a>
+      <a href="portfolio.html#strategies">策略拆解</a>
+      <a href="capacity.html">扩资评审</a>
+      <a href="strategies.html?project=alpha_strategy" id="workspace">研究工作台</a>
+      <a href="index.html" id="lab">A 股实验室</a>
+    </nav>
+    <a class="pitch" href="portfolio.html?present=1"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="16" height="11" rx="1"/><path d="m8 6 4 2.5-4 2.5zM10 14v4m-4 0h8"/></svg>进入汇报</a>
+  </div>
+  <div class="wrap hero">
+    <svg id="river" viewBox="0 0 650 220" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div>
+      <div class="eyebrow"><span class="status">历史回测</span> 美股多空 <i></i> 2015.02 – 2025.11</div>
+      <h1>ALPHA <span>多策略组合</span></h1>
+      <p>把五种选股方法合成一只组合，控制波动与回撤，力求扣除成本后仍有稳定收益。</p>
+    </div>
+    <fieldset>
+      <legend>市场配置 <span id="variant-caption"></span></legend>
+      <div id="choices"></div>
+      <p id="mix"></p>
+    </fieldset>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>请启用 JavaScript 查看历史组合，或阅读同目录的 portfolio-data.json。</noscript>
+  <p id="error" role="alert" hidden>数据未通过校验，请运行 build_report_site.py 重新生成离线报告。</p>
+  <section id="metrics" aria-label="全样本指标" aria-live="polite"></section>
+  <div class="review">
+    <section class="history">
+      <div class="heading">
+        <h2>组合表现</h2>
+        <div class="modes" role="group" aria-label="图表指标"><button data-mode="nav" aria-pressed="true">净值</button><button data-mode="drawdown" aria-pressed="false">回撤</button></div>
+      </div>
+      <div class="legend"><span id="port-key"></span><span id="bench-key"></span></div>
+      <div id="plot"><svg id="curve" role="img" aria-label="组合与被动对照的历史曲线"></svg></div>
+      <div class="scrub"><label for="month">回看月份</label><input type="range" min="1" max="130" value="130" id="month"><output for="month" id="date"></output></div>
+    </section>
+    <section class="attribution">
+      <div class="heading"><h2>月度归因</h2><span id="asof"></span></div>
+      <div id="monthly" aria-live="polite"></div>
+      <div class="jump"><button id="stress">回看 2020 年 3 月</button><button id="last">样本末月</button></div>
+    </section>
+  </div>
+  <div class="method"><p id="note"></p><a href="portfolio.html#evidence">查看样本局限</a></div>
+  <section class="playbook">
+    <div class="heading"><h2>五策略资金分配</h2><a href="portfolio.html#netting">模拟合并持仓</a></div>
+    <p class="allocation">原组合每半年按过去 36 个月的波动率分配资金，波动越小，分配越多。新组合用盈利预期修正替换小盘反转，沿用原有预算，便于单独比较替换效果。</p>
+    <p id="budget-caption"></p>
+    <div id="legs">
+      <a data-key="momentum" href="portfolio.html?leg=0#strategies"><span>01 &nbsp; MOMENTUM</span><h3>核心动量</h3><p>强势股票能继续走强吗？</p></a>
+      <a data-key="ibes6" href="portfolio.html?leg=1#strategies"><span>02 &nbsp; IBES6</span><h3>盈利预期修正</h3><p>分析师在上调盈利预期吗？</p></a>
+      <a data-key="wq40" href="portfolio.html?leg=2#strategies"><span>03 &nbsp; WQ40</span><h3>量价关系</h3><p>成交量如何配合价格变化？</p></a>
+      <a data-key="issuance" href="portfolio.html?leg=3#strategies"><span>04 &nbsp; ISSUANCE</span><h3>净股权发行</h3><p>公司在增发还是回购股票？</p></a>
+      <a data-key="ipca" href="portfolio.html?leg=4#strategies"><span>05 &nbsp; OLS + IPCA</span><h3>收益与风险建模</h3><p>怎样兼顾预期收益和共同风险？</p></a>
+    </div>
+  </section>
+  <details>
+    <summary>计算口径、版本与数据来源</summary>
+    <p>五策略资金比例按组合形成日匹配两张预算表，将原小盘反转预算转给 IBES6，再乘以五策略占组合的比例。这些数值是资金预算。实际单股持仓、风险和各策略的盈亏贡献均需单独核算。</p>
+    <p>用 ALPHA-STRATEGY 发布的 130 个月结果复算。V0 已计入模型中的交易、借券、融资成本与现金利息。市场部分使用 Fama–French 市场总收益，未计实际工具的新增交易费与跟踪误差。市场配置每月恢复至选定比例。</p>
+    <p>年化收益按月复利，年化波动率取月收益样本标准差乘以 √12。夏普比率以月度超额收益相对现金计算。最大回撤仅用月末净值计算。逐月贡献按配置比例乘以当月收益，四舍五入可能产生尾差。</p>
+    <p>这些历史数据参与过策略选择。WQ40 股票池的时点以及 I/B/E/S 的可得时间仍待核查。扩资评审中的完整曲线对应含小盘反转的旧组合，不能直接用于 V0 或 V10。尚未接入前向模拟或实盘账户。</p>
+    <a href="portfolio.html#conclusion">查看上游文件</a> · <a href="portfolio-data.json" download>下载月度结果</a> · <a href="index.html">课程研究报告</a>
+  </details>
+</main>
+<footer class="wrap"><span>穿石实验室 &nbsp; / &nbsp; STONEFLOW</span><span>ALPHA-STRATEGY &nbsp; · &nbsp; 历史研究数据</span></footer>
+<!-- PORTFOLIO_DATA -->
+<script src="alpha.js"></script>
+</body>
+</html>

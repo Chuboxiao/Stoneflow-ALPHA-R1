@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>研究工作台 · 穿石 Stoneflow</title>
+<style><!-- CSS --></style>
+</head><body>
+<div hidden id="home-link"></div>
+<div class="workspace-shell">
+  <aside class="project-rail">
+    <div class="rail-heading"><div><p class="eyebrow">STONEFLOW &nbsp; LAB</p><h1>研究工作台</h1></div>
+      <button id="new-project" class="icon-button" aria-label="新建策略项目" title="新建策略项目">＋</button>
+    </div>
+    <label class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg><input type="search" placeholder="搜索策略" id="find-project" aria-label="搜索策略"></label>
+    <div class="side-label">策略项目 <span id="project-count"></span></div>
+    <div id="projects" class="project-list" aria-label="策略项目列表"><p class="muted">正在读取项目…</p></div>
+    <div class="course-links">
+      <div class="side-label">本学期实验</div>
+      <div id="course-links"></div>
+    </div>
+    <div class="rail-note"><strong id="mode-badge">本机工作台</strong><p id="save-place"></p></div>
+  </aside>
+  <main class="workspace-main">
+    <div class="project-heading">
+      <div><p class="eyebrow" id="project-market"></p><h2 id="project-title">正在打开策略</h2><div id="project-meta" class="project-meta"></div></div>
+      <div class="project-actions">
+        <button id="brief" class="button">交接简报</button>
+        <button id="quick-entry" class="button solid">记一笔</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="项目内容">
+      <button role="tab" data-tab="overview" aria-selected="true">研究概览</button>
+      <button role="tab" data-tab="evolve" aria-selected="false">策略进化</button>
+      <button role="tab" data-tab="context" aria-selected="false">策略说明</button>
+      <button role="tab" data-tab="journal" aria-selected="false">研究日志</button>
+      <button role="tab" data-tab="versions" aria-selected="false">版本对照</button>
+      <button role="tab" data-tab="results" aria-selected="false">实验与报告</button>
+    </div>
+    <p id="workspace-status" class="statusline" role="status" aria-live="polite"></p>
+    <section id="pane-overview" role="tabpanel">
+      <div id="dash"></div>
+    </section>
+    <section id="pane-evolve" role="tabpanel" hidden>
+      <div id="monitor"></div>
+    </section>
+    <section id="pane-context" role="tabpanel" hidden>
+      <form id="context-form">
+        <div class="section-heading"><div><h3>策略说明</h3><p class="muted">编辑你的研究设定。历史结果始终按各自的保存版本展示。</p></div>
+          <button id="save-context" class="button solid" type="submit">保存说明</button>
+        </div>
+        <div id="context-fields" class="context-fields"></div>
+        <label class="field reason-field" for="context-reason"><span>修改理由</span><input id="context-reason" maxlength="4000" placeholder="记录本次修改的依据和待核验之处"></label>
+      </form>
+    </section>
+    <section id="pane-journal" role="tabpanel" hidden>
+      <div class="section-heading"><div><h3>研究日志</h3><p class="muted">把决策、假设和下一步留在对应项目下。</p></div>
+        <select id="entry-filter" aria-label="筛选记录"><option value="all">全部记录</option><option value="decision">调整决策</option><option value="todo">待办</option><option value="experiment">实验记录</option><option value="note">工作笔记</option></select>
+      </div>
+      <form id="entry-form" class="entry-form">
+        <label for="entry-kind">记录类型</label>
+        <select id="entry-kind"><option value="decision">调整决策</option><option value="todo">待办</option><option value="experiment">实验记录</option><option value="note">工作笔记</option></select>
+        <button id="template" class="text-link" type="button">插入提纲</button>
+        <label for="entry-body" class="sr-only">记录内容</label><textarea id="entry-body" rows="4" maxlength="20000" required placeholder="记录你的判断、实验依据，或下一次要验证的问题。"></textarea>
+        <button class="button solid" type="submit">添加记录</button>
+      </form>
+      <input id="journal-query" class="journal-query" type="search" aria-label="查找工作记录" placeholder="查找工作记录">
+      <div id="journal-list" class="journal-list"></div>
+      <details class="history"><summary>策略说明修改历史</summary><div id="change-history"></div></details>
+    </section>
+    <section id="pane-versions" role="tabpanel" hidden>
+      <div class="section-heading"><div><h3>版本对照</h3><p class="muted">保存当时的策略说明和理由。对照两个版本，可逐项查看变化。</p></div><button id="new-version" class="button solid">保存版本</button></div>
+      <div id="compare-versions"></div><div id="version-list" class="version-list"></div>
+    </section>
+    <section id="pane-results" role="tabpanel" hidden>
+      <div class="section-heading"><div><h3>实验与报告</h3><p class="muted">关联证据，保留原始口径和登记时的修订号。</p></div><button id="attach-result" class="button solid">关联已有结果</button></div>
+      <div id="result-list" class="result-list"></div>
+      <div id="course-ledger"></div>
+    </section>
+    <footer><span id="storage-note"></span><button class="text-link" id="export-context">导出 Markdown</button></footer>
+  </main>
+</div>
+<dialog id="workspace-dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="close-dialog" class="icon-button" aria-label="关闭对话框">×</button></div><div id="dialog-body"></div><p id="dialog-status" class="statusline" role="status"></p></dialog>
+<noscript><p class="empty-note">研究工作台需要 JavaScript。</p></noscript>
+<!-- INFORMATION -->
+<!-- STRATEGY_SEED -->
+<script><!-- SCRIPT --></script>
+</body></html>

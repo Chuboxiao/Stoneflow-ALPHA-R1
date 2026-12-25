@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>组合扩资评审 · 穿石 Stoneflow</title>
+<!-- STYLES -->
+</head>
+<body>
+<header><div class="container top">
+  <a class="brand" href="alpha.html">穿石 <span>STONEFLOW</span></a>
+  <nav aria-label="穿石"><a id="workbench" href="strategies.html">策略工作台</a><a href="portfolio.html">ALPHA 组合汇报</a></nav>
+  <div class="actions"><button id="record" hidden>记入工作台</button><button id="download" class="primary" disabled>导出评审单</button></div>
+</div></header>
+<main class="container">
+  <div class="intro"><div><h1>组合扩资评审</h1><p>给策略追加资金之前，先看交易摩擦会吃掉多少收益。</p></div><span id="period"></span></div>
+  <div class="tabs" role="group" aria-label="评审对象">
+    <button data-book="old" aria-pressed="true">原五策略 <span>含小盘反转</span></button>
+    <button data-book="v0" aria-pressed="false">V0 <span>换入 IBES6</span></button>
+    <button data-book="v10" aria-pressed="false">V10 <span>加入 10% 市场</span></button>
+    <button data-book="own" aria-pressed="false">导入团队曲线</button>
+  </div>
+  <div id="feedback" role="status" hidden></div>
+  <section id="custom" hidden>
+    <h2>用自己的压力测试结果评审</h2>
+    <p>导入同一策略、同一时段、同一费用口径下的 2 至 100 个规模点。只在本页计算，切换项目不会上传文件。</p>
+    <div class="import-grid">
+      <div><label for="label">策略名称、版本与区间</label><input id="label" type="text" maxlength="90" placeholder="例如 低波组合 v3，2020–2025">
+        <label for="upload">选择 UTF-8 CSV</label><input type="file" accept=".csv,text/csv" id="upload">
+        <button id="template" class="link">下载示例 CSV</button></div>
+      <div><label for="paste">或粘贴带表头的 CSV</label><textarea id="paste" rows="5" spellcheck="false" placeholder="aum_usd,sharpe,trade_cost_bp,high_participation_pct"></textarea>
+        <div class="row"><button id="example">填入教学样例</button><button class="primary" id="load">载入曲线</button></div></div>
+    </div>
+    <p class="small">列顺序为资金（美元）、相对现金的年化夏普、每成交 1 美元的成本（bp）、订单参与率超过 10% 的股票成交额占比（百分数，填 8 表示 8%）。只接受不带千位分隔符的数值。</p>
+    <p id="import-message" role="status"></p>
+  </section>
+  <div class="main-grid" id="review">
+    <aside>
+      <div class="row"><h2>评审条件</h2><button id="reset" class="link">重置</button></div>
+      <label for="amount">拟管理资金 <span>万美元</span></label>
+      <input id="amount" type="number" min="100" max="30000" value="3000" step="any" inputmode="decimal">
+      <div id="quick" class="quick"></div>
+      <div id="legacy-settings">
+        <label for="cost">成交成本假设</label>
+        <select id="cost">
+          <option value="main">基准冲击 · Y = 0.5</option>
+          <option value="Y1">冲击系数加倍 · Y = 1</option>
+          <option value="open10">小盘开盘可用量为全天的 10%</option>
+          <option value="hshalf">半价差减半</option>
+        </select>
+        <label for="borrow">借券假设</label>
+        <select id="borrow">
+          <option value="B0">B0 · 固定空头分布</option>
+          <option value="B1">B1 · 按月持仓分布</option>
+          <option value="B2" selected>B2 · 中档费率与按月持仓</option>
+          <option value="B3">B3 · 加入难借股代理</option>
+        </select>
+      </div>
+      <div id="v0-settings" hidden><label for="impact">额外冲击系数</label><select id="impact">
+        <option value="10">10 bp</option><option value="20" selected>20 bp</option><option value="30">30 bp</option>
+      </select></div>
+      <div id="rules">
+        <label for="floor">最低夏普 <span>相对现金</span></label>
+        <input id="floor" type="number" min="0" max="10" step="any" value="1" inputmode="decimal">
+        <div id="limit-field"><label for="limit">高参与成交额占比上限 <span>%</span></label>
+        <input id="limit" type="number" min="0" max="100" step="any" value="10" inputmode="decimal"></div>
+        <p id="rules-note" class="small">高参与指单笔股票订单超过可用日成交额的 10%。初筛门槛由使用者设定。</p>
+      </div>
+    </aside>
+    <div class="result">
+      <div id="invalid" role="alert" hidden></div>
+      <section id="readout" aria-live="polite">
+        <div class="status-row"><span id="verdict"></span><span id="basis"></span></div>
+        <h2 id="headline"></h2><p id="explain"></p>
+        <div class="metrics" id="metrics"></div>
+      </section>
+      <section id="visual">
+        <div class="chart-head"><h3>资金规模与成本后夏普</h3><span class="small" id="legend"></span></div>
+        <div id="chart"></div>
+        <p id="boundary"></p>
+      </section>
+      <section id="gap" hidden>
+        <h3>评审前还要补什么</h3>
+        <ol id="missing"></ol>
+        <a href="portfolio.html#performance">查看 V10 的历史收益与回撤</a>
+      </section>
+    </div>
+  </div>
+  <div id="evidence">
+    <details id="table-panel"><summary>核对原始规模点</summary><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></details>
+    <details open><summary>计算方法与适用边界</summary><div class="notes" id="method"></div></details>
+    <details id="sources-panel"><summary>查看研究来源与核验范围</summary><div class="notes" id="sources"></div></details>
+  </div>
+  <p class="foot">穿石 Stoneflow　·　历史压力测试用于研究复核，未接入券商成交或实时借券报价。</p>
+</main>
+<noscript>请开启浏览器 JavaScript 以进行交互评审。</noscript>
+<!-- DATA -->
+<!-- REVIEW -->
+</body></html>

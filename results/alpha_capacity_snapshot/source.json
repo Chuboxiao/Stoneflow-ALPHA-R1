@@ -1,0 +1,18 @@
+{
+  "repository": "XinghaoCui/ALPHA-STRATEGY",
+  "snapshot_date": "2026-12-14",
+  "branch": "ljf",
+  "commit": "1983b6f16a4ee0f36861da4595428aab268063ec",
+  "source_directory": "research/ljf/capacity_fiveleg",
+  "files": [
+    "capacity_grid.csv",
+    "cost_grid.csv",
+    "capacity_monthly.csv",
+    "thresholds.csv"
+  ],
+  "ledger": "results/fiveleg_improvement_20261201/p03_pb/p03_ledger_monthly.csv",
+  "main_commit": "0eca2216a209fb51b7858fb8d629dfd0e2d71478",
+  "main_directory": "results/ibes6_baseline_20261209",
+  "main_snapshot": "../alpha_strategy_snapshot",
+  "method": "Historical scenario grids for the previous small-cap five-leg portfolio. Not estimates for IBES6 or V10."
+}

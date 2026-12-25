@@ -1,0 +1,23 @@
+# Generated local state and non-distributable sources
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+local_config.json
+local_notes/
+*.db
+*.db-*
+*.sqlite*
+*.pem
+*.key
+*.log
+*.feather
+*.parquet
+*.pptx
+*.zip
+/data/
+/work/
+/report_site/
+/exports/

@@ -1,0 +1,47 @@
+<section class="mast">
+  <div class="intro"><div class="eyebrow">ALPHA &nbsp; / &nbsp; R1 <em>美股多空</em></div><h1>策略评价</h1>
+    <p>从组合分散到真实成交，逐项检查收益背后的假设。</p></div>
+  <div class="settings"><div class="label">评审账户</div><!-- ACCOUNT --><p id="account-caption"></p></div>
+  <div id="lab-label" hidden><b>五日执行</b><span>2015.02 – 2025.11</span></div>
+</section>
+<div class="eval-grid">
+ <aside class="tabs" role="group" aria-label="评价内容">
+  <div><h3>组合构建</h3>
+    <button data-view="budget">资金与风险</button><button data-view="restore">策略互补性</button>
+    <button data-view="compare">移除实验</button><button data-view="net">合单节费</button>
+    <button data-view="cost">成本压力</button></div>
+  <div><h3>交易执行</h3>
+    <button data-view="five">五日容量</button><button data-view="auction">竞价限额</button>
+    <button data-view="loss">扩资损耗</button><button data-view="adjust">执行优化</button><button data-view="short">融券压力</button></div>
+  <div><h3>历史留出</h3>
+    <button data-view="oos">九个月回放</button><button data-view="capacity">V0 参与率</button></div>
+ </aside>
+ <div class="eval-stage">
+ <section id="lab-panel" hidden>
+    <h2 id="lab-heading"></h2><div id="lab-experiment"></div>
+ </section>
+ <section id="panel">
+ <h2 id="eval-heading">移除单项策略后的收益与风险</h2>
+ <div class="between filter">
+  <label id="choice">移除策略 <select id="remove"><option value="core">核心动量</option><option value="ibes">盈利预期修正</option><option value="issuance">净股权发行</option><option value="ipca" selected>OLS + IPCA6</option></select></label>
+  <div id="fees"><span>单边费率</span><div class="seg" role="group" aria-label="单边费率"><button data-bp="10">10 bp</button><button data-bp="20">20 bp</button></div></div>
+  <label id="scale" hidden>主动账户规模 <select id="aum"></select></label>
+  <span class="period" id="window"></span>
+ </div>
+ <p class="scroll-tip" id="scroll-tip" hidden>左右滑动表格，查看其余指标</p>
+ <div class="table-frame" tabindex="0" aria-label="方案对比，可横向浏览"><table id="comparison"></table></div>
+ <div id="analysis" class="overview">
+  <div class="history">
+   <div class="between"><h2 id="graph-label">历史对比</h2><!-- MODES --></div>
+   <div id="legend"></div>
+   <!-- PLOT -->
+   <div id="capacity-bars" hidden></div>
+  </div>
+  <aside class="findings" aria-live="polite">
+    <div class="eyebrow">本次观察</div><div id="reading"></div>
+  </aside>
+ </div>
+ </section>
+ <div class="between actions"><a class="quiet" id="resume" href="portfolio.html#present=allocation">回到汇报</a><div><button class="outline" id="csv">导出对比</button><a class="download" id="capture" href="strategies.html#project=alpha_r1">带入研究日志</a></div></div>
+ </div>
+</div>

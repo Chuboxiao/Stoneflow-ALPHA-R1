@@ -1,0 +1,65 @@
+[
+  {
+    "id": "alpha_r1",
+    "title": "ALPHA R1 多策略组合",
+    "market": "美股 · 四策略多空组合",
+    "snapshot_date": "2026-12-22",
+    "source_ref": "c9f7071aafc687b2a999a59191d8dfdac53366a2",
+    "source_url": "https://github.com/XinghaoCui/ALPHA-STRATEGY/tree/c9f7071aafc687b2a999a59191d8dfdac53366a2",
+    "context": {
+      "objective": "用低市场敞口的四策略组合 V0 获取选股收益。主方案 V10 每月以 90% V0 和 10% 美国股市总收益组合，检验收益、波动和回撤的权衡。",
+      "mechanism": "核心动量结合日内动量与距前高的位置。IBES6 观察分析师盈利预测的修正。净发行按季度比较股本变化。第四项用 OLS 估计相对收益，用 IPCA6 估计共同风险。",
+      "rules": "四项策略各按过去 36 个月净交易损益的波动率倒数分配资金，每半年更新。月末形成目标，同一股票先合并再扣费，下一交易日收盘模拟交易。无法成交时保留原仓。",
+      "data": "CRSP、Compustat、I/B/E/S 和市场因子。以 2015 年 2 月至 2025 年 11 月的 130 个月为开发样本。2026 年 1 至 9 月独立呈现，2 月起分析师数据与股票的对应关系为临时映射。",
+      "constraints": "基准单边 10 bp，压力情景 20 bp。模拟交易、借券与资金费用。市场部分未另计复制费。只读网页提供预先完成的实验对比。",
+      "open_questions": "确认正式的数据映射、财报历史版本、可借数量和真实结算。单独检查大额订单与退出期限。短期回放无法证明长期表现。"
+    },
+    "results": [
+      {
+        "id": "r1_portfolio",
+        "title": "R1 策略详解与汇报",
+        "url": "/reports/portfolio.html",
+        "kind": "imported",
+        "summary": "四种选股方法、组合构建、成交与证据复核。",
+        "source_ref": "c9f7071aafc687b2a999a59191d8dfdac53366a2"
+      },
+      {
+        "id": "r1_evaluation",
+        "title": "R1 策略评价",
+        "url": "/reports/evaluation.html",
+        "kind": "imported",
+        "summary": "移除子策略、改变交易成本、对照 2026 年回放和资金规模。",
+        "source_ref": "c9f7071aafc687b2a999a59191d8dfdac53366a2"
+      }
+    ]
+  },
+  {
+    "id": "alpha_strategy",
+    "title": "ALPHA 五策略归档",
+    "market": "美股 · 多空组合",
+    "snapshot_date": "2026-12-11",
+    "source_ref": "0eca2216a209fb51b7858fb8d629dfd0e2d71478",
+    "source_url": "https://github.com/XinghaoCui/ALPHA-STRATEGY/tree/0eca2216a209fb51b7858fb8d629dfd0e2d71478",
+    "context": {
+      "objective": "管理多个子策略的资金与共同风险，在成本约束下考察收益稳定性。该版原汇报方案为 V10：90% 新五策略组合 V0 + 10% 市场总收益。",
+      "mechanism": "五个子策略分别使用动量、分析师盈利预期修正（IBES6）、WQ40 改写量价信号、净股权发行，以及 OLS 收益估计与 IPCA 风险结构。不同方法是否互补，需由收益相关性和组合增量检验。",
+      "rules": "日频输入，主要月频或季频持有。IBES6 替代原小盘腿并承接其冻结预算。V10 在已保存月收益上按 90/10 混合。网页中的配置切换是历史结果复算，不会重新训练或生成真实订单。",
+      "data": "上游：CRSP、Compustat、I/B/E/S 及市场因子。当前穿石只导入发布的月度派生结果，2015-02 至 2025-11 共 130 个月，不含原始授权数据库。此版本独立保留，不与 R1 拼接。",
+      "constraints": "总资金口径，V0 结果含交易、借券、融资及现金利息。借券费率仍为估计。V10 市场部分采用指数总收益，新增工具交易费与跟踪误差尚未计入。回撤仅按月末计算。",
+      "open_questions": "核对修订版财报、IBES 链接及调整口径、股票池排序时点；检查 81/130 个月借券市值档回退。2015—2025 年反复参与研究，不是独立最终测试集。确认最新行情和特征后，再冻结规则做前向模拟。"
+    },
+    "results": [{"id": "alpha_snapshot_0eca221", "title": "V0 / V10 组合汇报", "url": "/reports/legacy-portfolio.html", "kind": "imported", "summary": "固定上游版本的 130 个月历史结果；穿石复算净值与指标，未独立重跑原始数据回测。", "source_ref": "0eca2216a209fb51b7858fb8d629dfd0e2d71478"}]
+  },
+  {
+    "id": "five_day_reversal", "title": "5DR 反转", "market": "A 股 · 多头", "snapshot_date": "2026-12-11",
+    "source_ref": "results/5dr_review", "source_url": "https://github.com/Chuboxiao/stoneflow-quant",
+    "context": {"objective": "检验过去五日跌幅与后续反弹的关系，并考察流动性、换手与交易限制。", "mechanism": "以短期反转为选股依据，比较基础信号及过滤后的组合。", "rules": "以保存的协议和报告为准；修改规则后另行运行并保留原实验。", "data": "穿石已有课程行情与原始股份账户研究结果，详见 5DR 报告及因子观测台。", "constraints": "区分报价因子表现与扣除交易费用后的账户结果；关注可成交性与回撤。", "open_questions": "继续记录不同时段与流动性条件下的适用范围，避免把某段历史盈利外推为普遍有效。"},
+    "results": [{"id": "five_dr_report", "title": "5DR 已保存研究", "url": "/reports/5dr.html", "kind": "existing", "summary": "已有策略报告；保留原报告的区间、版本和账户口径。"}]
+  },
+  {
+    "id": "twenty_day_breakout", "title": "20 日突破", "market": "A 股 · 多头", "snapshot_date": "2026-12-11",
+    "source_ref": "results/breakout_review", "source_url": "https://github.com/Chuboxiao/stoneflow-quant",
+    "context": {"objective": "检验突破近期高点后趋势能否延续，以及策略适合哪些股票和市场环境。", "mechanism": "收盘突破历史窗口形成入场信号，以退出规则管理持仓。", "rules": "保存结果中包含基础与过滤版本。沿用各自协议，不混用账户与费用口径。", "data": "穿石本机回测与全股票池精度研究结果，详见突破报告。", "constraints": "下一可交易时点执行，检查资金、交易限制、费用及公司行为。", "open_questions": "持续追踪信号失效条件、适用股票子集与参数选择对结论的影响。"},
+    "results": [{"id": "breakout_report", "title": "突破策略已保存研究", "url": "/reports/breakout.html", "kind": "existing", "summary": "已有策略报告；不因新建上下文版本而改变历史结果。"}]
+  }
+]

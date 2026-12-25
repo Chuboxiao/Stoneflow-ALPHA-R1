@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><!-- TITLE --> · 穿石 Stoneflow</title>
+<style><!-- STYLE --></style>
+</head>
+<body>
+<main class="page" data-page="<!-- PAGE -->">
+<!-- CONTENT -->
+<details class="sources">
+  <summary>口径、限制和数据来源 <span>R1 &nbsp; / &nbsp; c9f7071</span></summary>
+  <p>开发样本已多次用于研究，使用总资本月收益计算复合年化收益、年化波动率和月末最大回撤。夏普用相对同期无风险利率的月度超额收益均值除以其样本标准差，再乘 √12。1 bp 等于 0.01%。</p>
+  <p>V0 计入模拟的交易、借券、融资等费用及现金利息。V10 每月按 90% V0 与 10% 美国股票市场总收益混合，未额外计入复制市场的费用和跟踪误差。被动对照用现金替换主动资金，实际风险可能不同。</p>
+  <p>页面读取并核对仓库已保存的月度结果，切换条件只在已完成的实验之间对比。没有重新训练模型或重跑逐股成交。财报修订、可借券源和真实结算仍需核验。研究结果不代表未来表现。</p>
+  <p>预算、合单、五日执行和融券情景取自 Alpha Lab《The Price of Expectations》展示表与图表。页码按原文件顺序。五日模拟只代表已测档位，不能据此承诺实盘容量。FF6 Alpha 是扣除市场、规模、价值、盈利、投资和动量六项因素后的回归截距。</p>
+  <div id="references"></div>
+  <p><a href="portfolio-data.json" download>下载 R1 数据与实验摘要（JSON）</a></p>
+</details>
+<footer><span>穿石 &nbsp; / &nbsp; STONEFLOW</span><span>ALPHA &nbsp; · &nbsp; R1 &nbsp; / &nbsp; 美股多空策略研究</span></footer>
+</main>
+<noscript>请启用 JavaScript 查看回测曲线及对比结果。</noscript>
+<script id="r1-data" type="application/json"></script>
+<script><!-- SCRIPT --></script>
+</body></html>

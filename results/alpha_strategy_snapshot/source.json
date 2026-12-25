@@ -1,0 +1,26 @@
+{
+  "repository": "XinghaoCui/ALPHA-STRATEGY",
+  "commit": "0eca2216a209fb51b7858fb8d629dfd0e2d71478",
+  "original_commit": "dc9a953264c4d8a040f68a83e64942ba6bca0066",
+  "branch": "main",
+  "verified_date": "2026-12-14",
+  "snapshot_date": "2026-12-11",
+  "source_directory": "results/ibes6_baseline_20261209",
+  "budget_files": [
+    "results/fiveleg_improvement_20261201/a2_weights.csv",
+    "results/core_window_20261203/core_window_outer_weights.csv"
+  ],
+  "files": [
+    "adoption_monthly_ibes6.csv",
+    "adoption_summary.csv",
+    "adoption_bootstrap.csv",
+    "blend_summary.csv",
+    "blend_bootstrap.csv",
+    "blend_crisis.csv",
+    "bench_summary.csv",
+    "capacity_aum_sharpe.csv",
+    "capacity_summary.csv"
+  ],
+  "kind": "published-derived-results",
+  "verification": "Monthly metrics recalculated from published result CSVs; original licensed-data backtest not independently rerun."
+}

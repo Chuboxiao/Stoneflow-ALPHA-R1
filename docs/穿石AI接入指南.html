@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>穿石 · 三家模型接入指南</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f1ea;color:#13393b;font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif}
+header{background:#123537;color:#faf7ed;padding:17px 6vw;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header b{font:600 23px "Songti SC",serif;letter-spacing:3px}header small,.index{color:#e6cf94;font:600 12px/1.6 system-ui;letter-spacing:1.6px}
+header span{font-size:14px;color:#d3e0db}main{max-width:1220px;padding:36px clamp(20px,4vw,58px);margin:auto}
+h1,h2,h3{font-family:"Songti SC","STSong",serif;margin:0;font-weight:600;line-height:1.35}h1{font-size:clamp(28px,3vw,40px)}
+p{margin:.5em 0}a{color:#155d5b;text-underline-offset:4px}a:hover,a:focus{color:#86410e;text-decoration-thickness:2px}
+.index{color:#86561a;margin:0 0 5px}.intro{margin:8px 0 22px;color:#405b58}strong{color:#86400b}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}article{background:#fffcf6;border:1px solid #d1dacf;border-top:3px solid #477367;border-radius:4px;padding:21px;display:flex;flex-direction:column}
+h2{font-size:25px}article p{font-size:15px}article small{display:block;color:#536769;margin-bottom:10px;font-size:13px}article p b{display:block}
+section{border-top:1px solid #c1cfc1;margin:24px auto 0;padding:20px 0 8px}h3{font-size:22px}ol{margin:8px 0;padding-left:21px}li{padding:3px}li::marker{color:#985400}
+nav{margin-top:auto;display:flex;gap:14px;align-items:center;padding-top:18px;flex-wrap:wrap;font-size:14px}.btn{display:inline-block;background:#174b47;color:#fff;text-decoration:none;border-radius:4px;padding:9px 16px;font-weight:550}.btn:focus,.btn:hover{background:#336a61;color:white}
+footer{color:#475d58;font-size:14px;border-top:1px solid #c1cfc1;margin-top:12px;padding-top:15px}code{font-family:inherit;color:#885514}
+@media(max-width:920px){.grid{grid-template-columns:1fr}header small{display:none}main{padding:24px 18px}header span{font-size:12px}article{padding:17px}.intro{font-size:15px}}
+@media print{body,article,header{background:#fff;color:#123537}a,.btn{background:none;color:#123537;padding:0}.grid{grid-template-columns:repeat(3,1fr)}main{padding:0}article{padding:10px}.btn{display:none}}
+</style>
+</head>
+<body>
+<header><b>穿石 <small>STONEFLOW</small></b><span>ALPHA R1　/　汇报人指南</span></header>
+<main>
+<p class="index">01　平台准备</p>
+<h1>现场复核用哪个模型？</h1>
+<p><b>不想产生 API 费用？</b> 直接在穿石点「现场 AI 复核 → 手动导入 AI 提案」，复制问题到已有的对话服务，把回答粘回穿石验证。无需开通新的 API。</p>
+<p class="intro">本页不会读取账号、创建密钥或更改账单。请先暂停投屏，按需为各家创建专用密钥 <code>Stoneflow-R1-Demo</code>，只给本次演示所需权限。<strong>请勿向网页或聊天粘贴密钥。</strong></p>
+<div class="grid">
+<article>
+<h2>千问</h2><small>百炼北京地域　/　qwen4-max</small>
+<p><b>先查模型额度</b>在<a href="https://bailian.console.aliyun.com/cn-beijing/costing-balance/free-quota" target="_blank" rel="noopener noreferrer">百炼免费额度页</a>搜索 qwen4-max，核对剩余 Token 和有效期。资金账户的 ¥0 仅指现金余额。</p>
+<p>使用北京地域的专用密钥。若限制了可用模型，确认已允许调用 <a href="https://help.aliyun.com/zh/model-studio/qwen4-max" target="_blank" rel="noopener noreferrer">qwen4-max</a>。</p>
+<p><b>扣费保护</b>建议开启<a href="https://help.aliyun.com/zh/model-studio/new-free-quota" target="_blank" rel="noopener noreferrer">免费额度用完即停</a>，等待生效再调用。开关生效有延迟，未开启时超额或过期可能产生账单。按量付费时可另设预算并启用「达到预算后立即停止」。</p>
+<p>在<a href="https://billing-cost.console.aliyun.com/home" target="_blank" rel="noopener noreferrer">资金账户</a>确认自动充值关闭。修改时可能要求手机验证。</p>
+<nav><a class="btn" href="https://bailian.console.aliyun.com/cn-beijing/model/settings/api-key" target="_blank" rel="noopener noreferrer">打开百炼密钥页 ↗</a><a href="https://bailian.console.aliyun.com/cn-beijing/costing-balance/budget" target="_blank" rel="noopener noreferrer">预算管理</a></nav>
+</article>
+<article>
+<h2>DeepSeek</h2><small>开放平台　/　deepseek-flash</small>
+<p><b>备用模型</b>在开放平台新建独立密钥。新密钥按平台显示的规则保存，勿与千问混用。</p>
+<p><b>扣费保护</b>核对账户余额和付款设置。如果有自动充值选项，确认已关闭。尚未核实平台是否能对单把密钥设置月度硬上限。</p>
+<p>若必须保证金额硬停，且控制台无此设置，本次请跳过。</p>
+<nav><a class="btn" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">打开 DeepSeek 密钥页 ↗</a><a href="https://api-docs.deepseek.com/zh-cn/quick_start/pricing/" target="_blank" rel="noopener noreferrer">计费说明</a></nav>
+</article>
+<article>
+<h2>OpenAI</h2><small>API 项目　/　gpt-6.3-astra · low</small>
+<p><b>先核对使用地区</b>中国大陆目前未列入<a href="https://developers.openai.com/api/docs/supported-countries" target="_blank" rel="noopener noreferrer">支持范围</a>。如在当地，请跳过本项。ChatGPT 订阅与 API 单独计费。</p>
+<p><b>扣费保护</b>使用独立项目。在密钥上设月度金额硬上限，或在项目中开启 <a href="https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform" target="_blank" rel="noopener noreferrer">Enforce a hard limit</a>。只设置预算提醒仍可继续扣费。</p>
+<p>在账单中检查 Use auto-reload 已关闭。</p>
+<nav><a class="btn" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">打开 OpenAI 密钥页 ↗</a><a href="https://platform.openai.com/settings/organization/billing/overview" target="_blank" rel="noopener noreferrer">API 账单</a></nav>
+</article>
+</div>
+<section>
+<p class="index">02　启动与收尾</p><h3>在汇报电脑上对照两种判断</h3>
+<ol><li>双击 <b>启动穿石AI汇报.command</b>，看到「千问 · qwen4-max」后，在弹出的 Mac 终端粘贴百炼 API Key 并回车。输入时不显示字符。可回车跳过 DeepSeek。仅在支持地区且持有 API Key 时输入 OpenAI 密钥，否则也回车跳过。</li>
+<li>清理剪贴板再投屏。千问和 OpenAI 均已输入时自动进入双模型对照，其他情况打开单模型复核。也可打开<a href="http://127.0.0.1:8766/strategies.html#project=alpha_r1&amp;tab=evolve&amp;month=2020-03&amp;demo=live" target="_blank" rel="noopener noreferrer">本机工作台</a>。在「现场 AI 复核」可以选择单模型，也可切换到<a href="http://127.0.0.1:8766/strategies.html#project=alpha_r1&amp;tab=evolve&amp;month=2020-03&amp;demo=compare" target="_blank" rel="noopener noreferrer">双模型对照</a>。</li>
+<li>在本机汇报第 9 页「历史回放」末尾，点「双模型复核」检查 2020 年 3 月的风险信号，或点「定期复核」查看最近完整月账。</li>
+<li>对照时，分别请求千问和 OpenAI，每次单独确认 Mac 弹窗。两家基于同一检查月独立判断，都看不到对方的回答。两次请求分别计量，建议也可能相同。</li>
+<li>比较理由与反例，点「运行对照回测」。浏览器用相同的 36 个月和两档费用检验候选。由你决定保留 V10 或冻结候选。回测不消耗模型额度，不会自动下单。</li>
+<li>导出实验记录，回到终端按 <b>Control+C</b> 关闭。回到各家密钥页检查用量并撤销本次密钥。</li></ol>
+</section>
+<footer>三家若合计预算为 20 美元，请拆分额度并预留余量。平台停用可能延迟。本机每份安装共用每月 80 次的额外保护，无法限制其他软件或保证平台金额。共用组织的充值设置也会影响其他项目。<br>官方参考　<a href="https://help.aliyun.com/zh/model-studio/budget-management" target="_blank" rel="noopener noreferrer">百炼预算</a>　<a href="https://help.aliyun.com/zh/user-center/use-alipay-online-banking-to-recharge-online" target="_blank" rel="noopener noreferrer">阿里云自动充值</a>　<a href="https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing" target="_blank" rel="noopener noreferrer">OpenAI 自动充值</a></footer>
+</main></body></html>

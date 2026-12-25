@@ -1,0 +1,160 @@
+/* Shared in the projection and the evaluation desk. */
+.exhibit {--e-unit:clamp(16px,1.2vw,19px);font:400 var(--e-unit)/1.6 var(--sf-sans);color:var(--sf-ink);font-variant-numeric:tabular-nums;min-width:0;margin-top:16px}
+.exhibit *{box-sizing:border-box}
+.exhibit .xl-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.exhibit .xl-pair{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(22px,3vw,50px);margin:20px 0;align-items:stretch}
+.exhibit .xl-pair>div{align-self:center;min-width:0}
+.exhibit .xl-pair aside{padding:clamp(18px,2vw,32px);min-width:0;background:linear-gradient(105deg,#e5eee8,#dbe8e3);border-top:2px solid #7ea298;display:flex;flex-direction:column;justify-content:center}
+.exhibit .xl-label{color:var(--sf-quiet);font-weight:500;font-size:.93em;margin-bottom:12px}
+.exhibit .xl-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:baseline;padding:9px 0;font-size:.95em;border-bottom:1px solid #bfcfc5}
+.exhibit .xl-row b,.exhibit .xl-bar b{font-weight:550;text-align:right}
+.exhibit .xl-metrics{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:6px}
+.exhibit .xl-metrics>div{flex:1 1 auto}
+.exhibit .xl-metric{padding:0 0 10px}
+.exhibit .xl-metric :is(span,small){display:block;font:.9em/1.5 var(--sf-sans);color:var(--sf-quiet)}
+.exhibit .xl-metric strong{display:block;white-space:nowrap;font:400 clamp(30px,2.8vw,44px)/1.35 Georgia,serif;color:#164f4e;letter-spacing:-.025em}
+.exhibit .xl-note{margin-top:18px}
+.exhibit .xl-note b{font:650 1.14em/1.45 var(--sf-display)}
+.exhibit :is(.xl-pair p,.xl-note p),#r1-story .exhibit p{color:#3c5754;margin:7px 0 0;font-size:.96em}
+.exhibit .xl-bottom{display:flex;align-items:baseline;gap:12px;justify-content:space-between;border-top:1px solid var(--sf-border);padding-top:14px;line-height:1.65;font-size:.88em;color:var(--sf-quiet)}
+.exhibit .xl-bottom small,#r1-story .exhibit .xl-bottom small{flex:none;font-size:14px;color:var(--sf-ochre)}
+.exhibit .xl-switch{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-start}
+.exhibit .xl-switch+.xl-label{margin-top:18px}
+:is(.page,#r1-story) .exhibit button{font:inherit;cursor:pointer;transition:background .16s,color .16s}
+:is(.page,#r1-story) .xl-switch button{font-size:.93em;line-height:1.55;padding:7px 16px;border:1px solid #c2cec5;background:#fffdf6;color:#36534f;border-radius:4px}
+:is(.page,#r1-story) .xl-switch button:hover{background:#e7efe9;color:var(--sf-ink)}
+:is(.page,#r1-story) .xl-switch button[aria-pressed=true]{background:var(--sf-ink2);color:white;border-color:var(--sf-ink2)}
+.exhibit .xl-track,.exhibit .xl-diverge{display:block;position:relative;height:11px;background:#e0e4dd;border-radius:1px}
+.exhibit .xl-diverge:before,.exhibit .xl-track em{position:absolute;display:block;width:2px;background:#6c655b;height:21px;top:-5px;z-index:1}
+.exhibit .xl-diverge:before{content:'';left:12%}
+.exhibit .xl-diverge i,.exhibit .xl-track i{display:block;height:100%;background:#286b6a}
+.exhibit .xl-diverge i{position:absolute}
+.exhibit :is(.xl-track,.xl-diverge) i.gold{background:#ba8a49}
+.exhibit .xl-track i.dim{background:#91b1a9}
+.exhibit .xl-bar{display:grid;grid-template-columns:6.6em 1fr 4.65em;align-items:center;gap:12px;margin:14px auto}
+.exhibit .xl-key{display:flex;gap:25px;flex-wrap:wrap;font-size:.9em;color:var(--sf-quiet);margin-bottom:8px}
+.exhibit .xl-key span:before{content:'';width:16px;height:9px;display:inline-block;background:#286b6a;margin-right:8px}
+.exhibit .xl-key span+span:before{background:#ba8a49}
+:is(.page,#r1-story) .exhibit button:is(.xl-budget,.xl-gain){display:grid;grid-template-columns:7.5em 1fr 4.65em;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-bottom:1px solid #d4dcd2;color:var(--sf-ink);font-size:.96em;min-height:54px}
+:is(.page,#r1-story) .exhibit button.xl-shock{grid-template-columns:minmax(9em,13em) 1fr 4.8em;font-size:.9em}
+:is(.page,#r1-story) .exhibit button:is(.xl-budget,.xl-gain):hover{background:#ebe9de;color:#173731}
+:is(.page,#r1-story) .exhibit button:is(.xl-budget,.xl-gain)[aria-pressed=true]{background:#fffcf2;box-shadow:inset 3px 0 #b18543}
+.exhibit .xl-budget b,.exhibit .xl-gain b{text-align:right;display:block;font-size:.97em;font-weight:600;line-height:1.4}
+.exhibit .xl-budget b+b{color:#89612c}
+.exhibit .xl-duo{display:flex;flex-direction:column;gap:8px}
+.exhibit .xl-duo .xl-track{height:10px}
+.exhibit .xl-count{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin-block:6px}
+.exhibit .xl-count i{background:#fffdf8;height:12px;border:1px solid #b6c7bf}
+.exhibit .xl-count i.solid{background:#216463;border-color:#216463}
+.exhibit .xl-count i.jade{background:#92b4a7;border-color:#92b4a7}
+.exhibit .xl-stacks{display:grid;gap:18px}
+.exhibit .xl-stacks .xl-row{border-bottom:0}
+.exhibit .xl-stacks .xl-track{height:15px}
+.exhibit .xl-status{font:600 1.28em/1.5 var(--sf-display);color:#145650;margin:.3em 0}
+.exhibit .xl-status.warn{color:#8f432e}
+.exhibit .xl-live{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+body.presenting .exhibit{--e-unit:clamp(17px,1.37vw,22px)}
+@media(min-width:901px) and (max-height:800px){
+ body.presenting .exhibit{font-size:clamp(16px,2.25vh,18px);margin-top:6px}
+ body.presenting .exhibit .xl-pair{margin:14px 0}
+ body.presenting .exhibit .xl-pair aside{padding:18px 22px}
+ body.presenting .exhibit .xl-metric strong{font-size:33px}
+ body.presenting .exhibit .xl-row{padding:6px 0}
+ body.presenting .exhibit .xl-note{margin-top:12px}
+ body.presenting #r1-story .exhibit button:is(.xl-gain,.xl-budget){min-height:44px;padding:7px 10px}
+}
+@media(max-width:1120px){
+ .exhibit .xl-pair{gap:20px;grid-template-columns:1.2fr 1fr}
+ .exhibit .xl-bottom{display:grid;gap:5px}
+ :is(.page,#r1-story) .xl-switch button{padding:7px 10px}
+}
+@media(max-width:870px){
+ .exhibit .xl-pair{display:block}
+ .exhibit .xl-pair aside{margin-top:18px}
+ .exhibit .xl-duo .xl-track{height:8px}
+ .exhibit .xl-metric strong{font-size:30px}
+}
+@media(max-width:560px){
+ .exhibit .xl-bar{grid-template-columns:6em 1fr 4em;gap:8px;font-size:15px}
+ :is(.page,#r1-story) .exhibit button:is(.xl-gain,.xl-budget){padding:8px 5px 8px 10px;font-size:14px;grid-template-columns:7em 1fr 4em;gap:6px}
+ :is(.page,#r1-story) .exhibit button.xl-shock{grid-template-columns:8em 1fr 4.3em}
+ .exhibit .xl-bottom small,#r1-story .exhibit .xl-bottom small{font-size:13px}
+ .exhibit .xl-count{gap:3px}
+ .exhibit .xl-switch{gap:6px}
+ .exhibit .xl-switch button{flex:auto}
+}
+
+/* Five-day capacity, shared by slide 06 and the evaluation view */
+.cap-body{margin:1em 0;line-height:1.5}
+.cap-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.12fr);gap:clamp(22px,3.6vw,66px);align-items:center}
+.cap-grid>div{min-width:0}
+:is(.page,#r1-story) .cap-body h3{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;justify-content:space-between;font:650 1.15em/1.45 var(--sf-display);color:var(--sf-ink);margin:0 0 .45em;letter-spacing:0}
+:is(.page,#r1-story) .cap-body h3 small{color:var(--sf-quiet);font:400 max(14px,.72em)/1.5 var(--sf-sans)}
+.cap-formula{font:400 1.34em/1.4 Georgia,serif;color:#185959}
+.cap-formula sub{font:500 .6em var(--sf-sans);margin-right:.1em}
+.cap-units,.cap-axis,.cap-legend{color:var(--sf-quiet);font-size:max(14px,.8em)}
+.cap-solve{font-size:max(14px,.87em);color:#38615d;margin-top:.12em}
+.cap-units{margin-top:.46em}
+.cap-axis{text-align:center}
+.cap-curve svg{display:block;width:100%;height:clamp(148px,22vh,243px);margin:.1em 0}
+.cap-curve svg text{font:16px var(--sf-sans);fill:var(--sf-quiet);stroke:none}
+.cap-curve svg .cap-mark{font-weight:650;font-size:23px;fill:var(--sf-ochre)}
+.cap-curve svg>text:last-child,.cap-curve svg .cap-mark{paint-order:stroke;stroke:var(--sf-paper,#f4f1ea);stroke-width:4px;stroke-linejoin:round}
+:is(.page,#r1-story) .exhibit .cap-row{display:grid;grid-template-columns:1.08fr .8fr 1.18fr .94fr .68fr;align-items:center;gap:4px;text-align:right;width:100%;padding:.45em .6em;color:var(--sf-ink);font-size:.96em;line-height:1.42;border-bottom:1px solid var(--sf-border);border-radius:0;white-space:nowrap}
+.cap-row>:first-child{text-align:left}
+.cap-row b{font-weight:620}
+.cap-row strong{color:#146459;font-weight:580}
+.cap-row .cap-miss{color:#93472c}
+:is(.page,#r1-story) .exhibit .cap-label{font-size:max(14px,.85em);color:var(--sf-quiet);border-bottom:1px solid #aabeb5}
+:is(.page,#r1-story) .exhibit button.cap-row:hover{background:#edf1e9}
+:is(.page,#r1-story) .exhibit button.cap-row[aria-pressed=true]{background:#dfece5;box-shadow:inset 3px 0 var(--sf-deep)}
+.cap-insight{font-size:.93em;color:#175b56;background:#e5eeea;border-left:3px solid #78a89e;padding:.65em .78em;margin-top:.84em}
+.cap-results .cap-insight{color:#754d1f;border-color:#b58648;background:#f6edda}
+.cap-legend{margin-top:.55em}
+.cap-options{display:flex;align-items:center;gap:.5em 1em;flex-wrap:wrap;font-size:.92em;margin-bottom:1.1em;color:var(--sf-quiet)}
+:is(.page,#r1-story) .cap-options .xl-switch button{font-size:1em;padding:.2em 1em}
+.cap-method{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr)}
+.cap-method>div:first-child{background:linear-gradient(115deg,#e7efe7,#dbe9e5);padding:1em 1.25em;border-top:2px solid #76a197}
+.cap-equation,.cap-total{display:grid;grid-template-columns:3em 1fr auto;align-items:center;gap:.4em;padding:.44em 0;border-bottom:1px solid #bfd1c7}
+.cap-equation b,.cap-total b{font-weight:600;color:#175b56}
+.cap-total{grid-template-columns:1fr auto;font-size:1.1em;border-bottom:none}
+:is(.page,#r1-story) .exhibit .cap-body p{font-size:max(.86em,14px);color:#365450;line-height:1.6;margin:.6em 0 0}
+.cap-bars .xl-bar{grid-template-columns:5em 1fr 4.5em;margin:.88em auto;font-size:.98em}
+.cap-ratio{display:grid;grid-template-columns:auto auto;gap:0 1em;align-items:center;text-align:center;padding:.55em 0}
+.cap-ratio span{padding:.35em 0}
+.cap-ratio span:first-child{border-bottom:1.4px solid #466860}
+.cap-ratio strong{grid-column:2;grid-row:1/3;font:500 1.65em/1.2 Georgia,serif;color:#185959;white-space:nowrap}
+.cap-method .xl-row b{font-size:1.1em}
+@media(min-width:871px) and (max-height:800px){
+ body.presenting .cap-body{margin:.72em 0}
+ body.presenting #r1-story .cap-body h3{margin-bottom:.25em}
+ body.presenting #r1-story .exhibit .cap-row{padding-block:.36em}
+ body.presenting .cap-options{margin-bottom:.75em}
+ body.presenting .cap-curve svg{height:22vh}
+ body.presenting .cap-method>div:first-child{padding:.84em 1em}
+ body.presenting #r1-story .cap-body+.xl-bottom{padding-top:9px}
+}
+@media(max-width:1050px){
+ .cap-grid{gap:20px}
+ .cap-body{font-size:16px}
+ .cap-method>div:first-child{padding:14px}
+}
+@media(max-width:870px){
+ .cap-grid{grid-template-columns:1fr;gap:24px}
+ .cap-curve svg{height:auto;max-height:235px}
+ .cap-formula{font-size:1.24em}
+ .cap-options{margin-bottom:16px}
+}
+@media(max-width:560px){
+ :is(.page,#r1-story) .exhibit .cap-row{padding:10px 5px;font-size:14px;gap:2px}
+ :is(.page,#r1-story) .exhibit .cap-label{font-size:13px}
+ :is(.page,#r1-story) .exhibit .cap-body h3{font-size:17px}
+ :is(.page,#r1-story) .exhibit .cap-options .xl-switch button{padding:5px 11px}
+ .cap-equation,.cap-total,.cap-ratio{font-size:14px}
+ .cap-equation{grid-template-columns:2.3em 1fr auto}
+ .cap-ratio{gap:0 .5em}
+ .cap-ratio span{font-size:13px}
+ .cap-ratio strong{font-size:1.45em}
+ .cap-bars .xl-bar{gap:7px;font-size:15px}
+ .cap-insight{overflow-wrap:anywhere}
+}

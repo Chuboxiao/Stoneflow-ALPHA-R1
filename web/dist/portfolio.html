@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>多策略组合 · 穿石 Stoneflow</title><link rel="stylesheet" href="portfolio.css"></head>
+<body>
+<header class="topbar"><a class="brand" href="alpha.html">穿石 <span>STONEFLOW</span></a><nav aria-label="实验室导航"><a href="alpha.html">组合总览</a><a href="strategies.html">策略工作台</a><a href="capacity.html">扩资评审</a><a href="portfolio-data.json" download>下载结果</a></nav><button id="present" class="button solid" aria-pressed="false">进入汇报</button></header>
+<div class="shell">
+<aside class="rail"><p class="eyebrow">ALPHA STRATEGY</p><p class="rail-title">多策略组合</p><nav id="chapters" aria-label="汇报章节">
+<a href="#overview" data-chapter="0"><span>01</span> 组合目标</a><a href="#strategies" data-chapter="1"><span>02</span> 策略组成</a><a href="#netting" data-chapter="2"><span>03</span> 持仓合并</a><a href="#performance" data-chapter="3"><span>04</span> 收益与回撤</a><a href="#costs" data-chapter="4"><span>05</span> 成本与压力</a><a href="#evidence" data-chapter="5"><span>06</span> 证据与边界</a><a href="#conclusion" data-chapter="6"><span>07</span> 项目与下一步</a>
+</nav><div class="rail-bottom"><span class="status-dot"></span> 已保存的历史结果<br><small>2015.02 — 2025.11<br>月度结果 · 美股多空</small></div></aside>
+<main id="slides">
+<section class="chapter intro" id="overview" aria-labelledby="title-overview">
+<div class="chapter-top"><span class="eyebrow">01 / PORTFOLIO</span><span class="chip">V10 · 130 个月历史开发样本</span></div>
+<div class="hero-grid"><div><h1 id="title-overview">五种选股方法，<br>如何合成一只组合？</h1><p class="lede">穿石量化团队希望在控制波动和回撤的同时，保留稳定的收益来源。我们用美股多空策略构建底仓，再检验加入多少市场风险值得承担。</p><div class="hero-tags"><span>多策略配置</span><span>成本后评价</span><span>可追溯结果</span></div><a class="text-link" href="alpha.html">回到组合总览，逐月查看收益来源</a></div>
+<div class="composition" aria-label="V10 为百分之九十的五策略组合与百分之十市场组合"><div class="orbit"><div class="orbit-core"><span>主方案</span><strong>V10</strong><small>资金合计 100%</small></div></div><div class="composition-legend"><span><i class="dot green"></i>90% 五策略组合 V0</span><span><i class="dot rust"></i>10% 市场总收益</span></div></div></div>
+<div class="metrics" id="hero-metrics" aria-label="V10 历史指标"></div>
+<p class="footnote">收益与回撤由月末结果计算；夏普使用相对现金收益。V10 按月混合 V0 与市场收益，市场部分尚未计入实际工具的新增交易费和跟踪误差。</p>
+<details class="speaker-notes"><summary>讲解提示</summary><p>从 2020 年 3 月切入。美股市场当月跌逾 13%，我们的组合也亏了。五个信号各自管什么，为什么还要给市场分配 10%？让听众带着这个问题看下去。</p></details>
+</section>
+<section class="chapter" id="strategies" aria-labelledby="title-strategies">
+<div class="chapter-top"><span class="eyebrow">02 / STRATEGIES</span><span class="chip">五条策略，不等于五个因子</span></div><h2 id="title-strategies">每个子策略，回答一个不同的问题。</h2><p class="section-intro"><span id="budget-month"></span>选择一项查看依据。</p>
+<div class="strategy-layout"><div id="strategy-list" class="strategy-list" role="group" aria-label="选择子策略"></div><article id="strategy-detail" class="detail-panel" aria-live="polite"></article></div>
+<div class="pipeline"><span>历史可得信息</span><b>→</b><span>信号与目标持仓</span><b>→</b><span>资金配置</span><b>→</b><span>合并账户与费用</span></div>
+<p class="footnote">原组合每半年按前 36 个月波动率的倒数分配资金。IBES6 承接原小盘反转的预算，其他四项保持不变。百分比表示按上游规则还原的资金预算，实际持仓与盈亏贡献需另行核对。</p>
+<details class="speaker-notes"><summary>讲解提示</summary><p>点击动量与 IBES 对比两种信息来源，再解释 OLS 提供收益估计、IPCA 描述风险结构。用实际收益相关性和移除单项后的组合表现检验互补性。</p></details>
+</section>
+<section class="chapter" id="netting" aria-labelledby="title-netting">
+<div class="chapter-top"><span class="eyebrow">03 / ONE ACCOUNT</span><span class="chip rust-chip">教学示意 · 非真实持仓</span></div><h2 id="title-netting">不同意见，最终落到同一个账户。</h2><p class="section-intro">拖动策略预算，观察同一只股票的买卖意见如何合并。净额计算说明如何记账；是否值得组合，需要收益与风险证据。</p>
+<div class="netting-grid"><div class="control-panel"><label for="budget-a">策略 A 的资金预算 <output id="budget-a-value">60%</output></label><input id="budget-a" type="range" min="0" max="100" value="60" step="5"><div class="control-line"><span>A：其中 20% 买入示例股票</span><span class="green-text">多头</span></div><div class="control-line"><span>B：剩余预算的 10% 卖空该股票</span><span class="rust-text">空头</span></div><p class="footnote">假设总资金 100 万元、相同证券与执行时点。这里不模拟借券、成交或实际费用。</p><label for="held">账户原有持仓（万元）</label><input id="held" type="number" min="-50" max="100" step="1" value="6"></div><div class="netting-result"><div id="netting-bars" class="netting-bars"></div><div class="netting-equation" id="netting-equation" aria-live="polite"></div><p id="netting-order"></p></div></div>
+<div class="three-points"><article><span>01</span><h3>合并目标</h3><p>同一股票的持仓按策略预算加总，减少重复订单。</p></article><article><span>02</span><h3>检查全局风险</h3><p>统一检查单股、行业、多空总规模与资金约束。</p></article><article><span>03</span><h3>对照实际持仓</h3><p>按目标与当前持仓的差额生成订单，再检查能否成交。</p></article></div>
+<details class="speaker-notes"><summary>讲解提示</summary><p>默认例子：12 万多头减去 4 万空头，净持仓 8 万；已有 6 万，待买入 2 万。把 A 预算调到接近三分之一，展示意见相互抵消。抵消并不会凭空产生收益。</p></details>
+</section>
+<section class="chapter" id="performance" aria-labelledby="title-performance">
+<div class="chapter-top"><span class="eyebrow">04 / PERFORMANCE</span><span class="chip">同区间 · 同资金口径</span></div><h2 id="title-performance">加入市场暴露，会发生什么？</h2><div class="chart-controls"><div><label for="blend">市场配置</label><select id="blend"><option value="0">0% · V0</option><option value="0.1" selected>10% · V10 主方案</option><option value="0.2">20% · V20 对照</option><option value="0.3">30% · V30 对照</option></select></div><div class="segmented" role="group" aria-label="图表类型"><button data-chart="nav" aria-pressed="true">净值</button><button data-chart="drawdown" aria-pressed="false">回撤</button></div><label class="check"><input id="show-market" type="checkbox">显示全市场参考</label></div>
+<div class="metrics compact" id="comparison-metrics"></div><div id="performance-chart" class="chart" tabindex="0" role="group" aria-label="收益图表，可用左右方向键查看月份"></div><div id="chart-legend" class="legend"></div><p id="chart-inspection" class="inspection" aria-live="polite">移动到曲线上查看月末数据；键盘聚焦图表后也可使用左右键。</p>
+<p class="footnote">初始净值为 1。被动对照采用同一市场配置比例，其余资金持现金。全市场是机会成本参考，风险水平不同。切换配置仅复算已保存月收益，不会重新训练或重跑交易。</p>
+<details class="data-details"><summary>查看逐月收益与数据口径</summary><div class="table-scroll"><table><thead><tr><th>月份</th><th>当前组合</th><th>V0</th><th>市场</th><th>现金</th></tr></thead><tbody id="monthly-table"></tbody></table></div></details>
+<details class="speaker-notes"><summary>讲解提示</summary><p>先用 V0、V10 和被动对照讲清楚目标，再打开全市场参考。提高市场配比会改变收益和风险，历史上最高的夏普不等于未来的最优选择。</p></details>
+</section>
+<section class="chapter" id="costs" aria-labelledby="title-costs">
+<div class="chapter-top"><span class="eyebrow">05 / COST &amp; STRESS</span><span class="chip">先确认成本，再讨论收益</span></div><h2 id="title-costs">平稳的曲线，也有需要承担的代价。</h2>
+<div class="two-panels"><article class="panel"><h3>V0 账本中的费用</h3><p class="muted">平均月度费用 × 12，占总资金的比例</p><div id="cost-bars" class="bar-list"></div><p class="footnote">交易费、借券费和融资费均来自上游账本结果。借券费率仍为估计；这是费用占比，不是直接相减的复合收益分解。</p></article><article class="panel"><h3>2020 年 3 月压力情景</h3><p class="muted">同一个月份，比较三种暴露</p><div id="crisis-bars" class="bar-list"></div><p class="footnote">固定比较主方案 V10。全样本月末最大回撤较小，并不意味着每个危机月份都优于 V0。</p></article></div>
+<div class="callout"><div><span class="eyebrow">LIQUIDITY</span><h3>换掉小盘策略，交易难度怎样变？</h3><a class="button solid" href="capacity.html">打开扩资评审</a></div><div><p id="capacity-note"></p><p class="footnote">按 1 亿美元规模估算的平均订单 / ADV20。这里只展示上游模型诊断；没有据此认定可交易容量，仍需成交与借券约束。</p></div></div>
+<details class="speaker-notes"><summary>讲解提示</summary><p>费用面板使用 V0 的完整账本。强调市场部分仍是指数收益混合，再用 2020 年 3 月说明“整体回撤更小”与“危机中更安全”不是同一回事。</p></details>
+</section>
+<section class="chapter" id="evidence" aria-labelledby="title-evidence">
+<div class="chapter-top"><span class="eyebrow">06 / EVIDENCE</span><span class="chip">观察到的改善 ≠ 已证实的升级</span></div><h2 id="title-evidence">结果要能比较，结论要有边界。</h2><div class="two-panels"><article class="panel"><h3>替换子策略后的对照</h3><div class="table-scroll"><table><thead><tr><th>版本</th><th>年化收益</th><th>超额夏普</th><th>月末最大回撤</th></tr></thead><tbody id="ablation-table"></tbody></table></div><p class="footnote">相同的 130 个月。四腿版本保留移除小盘腿后的现金预算；IBES6 承接该预算，其他配置不变。</p></article><article class="panel"><h3>改善的不确定性</h3><div id="confidence" class="confidence"></div><p class="footnote">上游配对区块自助法：区块 12 个月、重复 2,000 次。区间跨过零，表示改善尚未得到明确统计支持。</p></article></div>
+<div class="limits"><article><h3>历史区间反复用于研究</h3><p>2015—2025 年参与过方案选择，不能称为完全独立的最终测试集。</p></article><article><h3>数据时点仍需审计</h3><p>WQ40 排名可能受未来才入池的股票影响，历史排名需要逐日重建。IBES 链接与修订数据的可得时间也待核查。</p></article><article><h3>模拟条件尚未全部验证</h3><p id="fallback-note"></p></article><article><h3>网页复算的范围</h3><p>已从发布的月度结果核对指标；未用原始授权数据独立重跑完整回测。回撤统计仅覆盖月末。</p></article></div>
+<details class="speaker-notes"><summary>讲解提示</summary><p>这页用于回答老师的追问：哪些是观察到的历史事实，哪些仍是假设。可以指出不显著或负面的实验结果，而不把它们隐藏。</p></details>
+</section>
+<section class="chapter" id="conclusion" aria-labelledby="title-conclusion">
+<div class="chapter-top"><span class="eyebrow">07 / WORKSPACE</span><span class="chip">穿石量化团队 · 下一步</span></div><h2 id="title-conclusion">这只组合离实际管理资金还有多远？</h2><div class="three-points conclusion-points"><article><span>01</span><h3>研究员冻结版本</h3><p>锁定五个信号、预算和数据时点，重建历史股票池，检查每次调仓是否只用了当时可得的信息。</p></article><article><span>02</span><h3>组合经理评估配置</h3><p>将 V10 与五策略底仓、被动对照放到同一区间，复核收益来源、风险变化和配置理由。</p></article><article><span>03</span><h3>风控核算可交易规模</h3><p>用新组合的真实目标持仓计算交易、借券与冲击成本，补齐 V10 自己的容量曲线。</p></article></div>
+<div class="closing"><div><h3>请一家小型量化团队试用组合评审。</h3><p>用对方的曲线走一次版本核对、成本压力测试和评审留档，比较人工耗时、复核差错与复用意愿。当前仅有历史结果，尚未接入前向模拟。</p></div><a class="button solid" href="strategies.html">打开策略工作台</a></div>
+<details class="sources"><summary>结果来源、计算口径与版本</summary><p id="source-meta"></p><p>策略与结果：XinghaoCui / ALPHA-STRATEGY。网页展示与月度指标复算：穿石 Stoneflow。原始授权数据库不随页面发布。</p><ul id="source-links"></ul><p>年化收益采用月度复利；波动率按月收益样本标准差 × √12；夏普为月度超额收益均值 / 样本标准差 × √12；最大回撤包含初始净值 1。市场采用上游 FF 市场总收益序列。</p></details>
+<details class="speaker-notes"><summary>讲解提示</summary><p>穿石先服务自己的策略迭代，再邀请外部团队试用评审流程。可以用旧组合演示容量压力，明确 V10 还缺哪些验证。节省的工时和付费意愿都要靠试用来检验。</p></details>
+</section>
+</main></div>
+<footer class="presentation-controls" aria-label="汇报控制"><button id="prev" class="button">← 上一页</button><span id="page-count" aria-live="polite">01 / 07</span><button id="notes" class="button">讲解提示 N</button><button id="fullscreen" class="button">全屏 F</button><button id="next" class="button solid">下一页 →</button></footer>
+<div id="load-error" role="alert" hidden></div><noscript><p class="no-script">图表与汇报导航需要 JavaScript；静态文字仍可阅读。原始派生数据见 portfolio-data.json。</p></noscript>
+<!-- PORTFOLIO_DATA -->
+<script src="portfolio.js"></script>
+</body></html>
