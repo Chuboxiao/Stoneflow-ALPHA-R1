@@ -1,15 +1,26 @@
-# 穿石实验室 × ALPHA R1
+# ALPHA R1 美股低波动多策略组合
 
-**美股低波动多策略组合与 AI 辅助复核**  
+**策略构建、交易约束与穿石实验室的 AI 辅助复核**
+
 《当代量化交易系统原理与实现》期末项目 · 崔兴昊、初帛晓
 
 **[在线体验](https://chuboxiao.github.io/Stoneflow-ALPHA-R1/) · [九页汇报](https://chuboxiao.github.io/Stoneflow-ALPHA-R1/portfolio.html#present) · [定期复核](https://chuboxiao.github.io/Stoneflow-ALPHA-R1/strategies.html#project=alpha_r1&tab=evolve&via=story&demo=monthly)**
 
-[下载完整项目](https://github.com/Chuboxiao/Stoneflow-ALPHA-R1/archive/refs/heads/main.zip) · [复核方法](docs/STRATEGY_MAINTENANCE.md) · [数据与来源](results/r1_review/README.md) · [现场 AI 设置](docs/现场AI复核.md)
+[策略复现指南](strategy/README.md) · [下载公开版](https://github.com/Chuboxiao/Stoneflow-ALPHA-R1/archive/refs/heads/main.zip) · [复核方法](docs/STRATEGY_MAINTENANCE.md) · [数据与来源](results/r1_review/README.md) · [现场 AI 设置](docs/现场AI复核.md)
 
 ALPHA R1 把四条美股多空策略放进同一账户，目标是控制波动和回撤。穿石让研究员在策略运行后继续检验配置。我们选择一个可以反复验证的决策来展示整个过程——是否调整组合中 **10% 的美股大盘仓位**。
 
-在 2025 年 11 月的月末复核中，增加大盘仓位能同时提高历史收益和夏普比率。穿石给出的初筛结论却是保留原方案。原因和复算步骤见下文。
+## 先验证策略结果
+
+在仓库根目录运行 `python3 strategy/reproduce.py`。只需 Python 3.9 或以上版本。按 10 bp 单边费率，V10 在 130 个月的开发期回测中期末净值为 **2.225570**，复合年化 **7.6642%**，超额夏普 **1.8034**。
+
+| 材料 | 老师可以验证的内容 |
+| --- | --- |
+| [公开仓库的组合计算](strategy/reproduce.py) | 以已扣费 V0 月账为输入，重算 V10，核对两档成本、删减实验、净值与回撤。另有[合成数据的净额下单示例](strategy/netting_example.py) |
+| [另获授权的策略源码及四张汇总表](strategy/README.md) | 审阅选股与订单实现，重算四条策略的风险预算，从账户损益分项核算 V0 和 V10 |
+| 逐股重建 | 需要原策略研究环境、许可数据、历史面板、模型缓存和冻结订单。公开仓库未收录上游私有源码，无法独立从股票数据重跑训练、成交和容量测算 |
+
+穿石还展示了一个组合维护案例。2025 年 11 月，提高大盘仓位能改善过去 36 个月的收益和夏普，但会加大波动和最大回撤，按预设规则保留原方案。
 
 ![穿石组合总览，展示 V10 净值、被动基准与 2025 年 11 月资金分配](docs/overview.png)
 
@@ -99,6 +110,8 @@ ALPHA R1 把四条美股多空策略放进同一账户，目标是控制波动�
 在仓库根目录执行下列命令。Python 3.12 和 Node.js 22 即可，无需安装第三方包。验证不会请求外部模型。
 
 ```bash
+python3 strategy/reproduce.py
+python3 strategy/netting_example.py
 python3 tools/verify_submission.py
 node --test tests/*.test.cjs
 node examples/review.cjs 2020-03 5
@@ -114,6 +127,6 @@ node examples/review.cjs 2025-11 15
 | 刷新静态页面 | `python3 tools/export_public_site.py public` |
 | 生成单文件离线汇报 | `python3 tools/export_classmate.py Stoneflow-R1.html` |
 
-**代码导航**　[组合计算](web/dist/r1-engine.js) · [交互汇报](web/dist/r1-story.js) · [复核界面](web/dist/r1-monitor.js) · [模型适配](strategy_reviewer.py) · [本机授权](review_presenter.py) · [月账校验](tools/build_r1_review.py) · [课件数字核对](tools/alpha_exhibits.py) · [自动化测试](tests)
+**代码导航**　[策略复算](strategy/reproduce.py) · [净额下单示例](strategy/netting_example.py) · [网页组合计算](web/dist/r1-engine.js) · [交互汇报](web/dist/r1-story.js) · [复核界面](web/dist/r1-monitor.js) · [模型适配](strategy_reviewer.py) · [本机授权](review_presenter.py) · [月账校验](tools/build_r1_review.py) · [课件数字核对](tools/alpha_exhibits.py) · [自动化测试](tests)
 
 浏览器的草稿和日志仅保存在当前设备。导出的实验可能含自有月账，请检查后再分享。不要把 API 密钥、原始行情或个人研究日志提交到仓库。

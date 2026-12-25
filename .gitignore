@@ -21,3 +21,7 @@ local_notes/
 /work/
 /report_site/
 /exports/
+
+# Keep restricted upstream research bundles out of public commits.
+/strategy/r1_source/
+AlphaLab_R1_Code_*/
