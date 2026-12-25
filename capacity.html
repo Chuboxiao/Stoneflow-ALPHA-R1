@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>历史归档 · 组合扩资评审 · 穿石 Stoneflow</title>
+<style>:root{--ink:#203d32;--leaf:#2b6047;--rust:#954b2c;--muted:#566a5e;--rule:#d7ded4;--paper:#f6f5ef;--white:#fffefb;--mint:#e9eee4;--serif:"Songti SC",STSong,Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+a{color:inherit;text-underline-offset:4px}
+a:hover,.link:hover{color:var(--rust)}
+button,input,select,textarea{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+button{border:1px solid #c5d1c4;background:var(--white);font-size:14px;padding:9px 16px;border-radius:5px}
+button:hover{background:#e2eadf}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--leaf);border-color:var(--leaf);color:white}
+button.primary:hover{background:#1d4934}
+.link{padding:0;border:none;background:none;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #a2693e;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:600}
+h1{font-size:clamp(32px,3vw,44px);line-height:1.25;letter-spacing:-1px}
+h2{font-size:23px;line-height:1.45}
+h3{font-size:16px;font-weight:600}
+.container{width:min(1280px,93%);margin:0 auto}
+header{border-bottom:1px solid var(--rule);background:var(--white)}
+.top,.actions,.intro,.tabs,.row,.quick,.status-row,.chart-head,nav{display:flex;align-items:center}
+.top{min-height:74px;gap:42px}
+.brand{font:700 25px var(--serif);white-space:nowrap;text-decoration:none}
+.brand span{font:11px var(--sans);letter-spacing:2.4px;margin-left:8px}
+nav{gap:26px;font-size:14px}
+nav a{text-decoration:none}
+.actions{margin-left:auto;gap:12px}
+.intro{margin:34px 0 22px;align-items:end;justify-content:space-between;gap:12px}
+.intro p{margin-top:8px;color:var(--muted)}
+#period{overflow-wrap:anywhere}
+#period,.small,.foot,#basis{color:var(--muted);font-size:14px}
+.tabs{gap:30px;border-bottom:1px solid #c9d4c8}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);border-radius:0;font-size:16px;padding:12px 2px;line-height:1.6}
+.tabs button[aria-pressed=true]{border-bottom-color:var(--leaf);font-weight:600;color:var(--ink)}
+.tabs button:hover{color:var(--ink)}
+.tabs span{font-size:14px;margin-left:5px;font-weight:400}
+.tabs button:last-child{margin-left:auto}
+.main-grid{display:grid;grid-template-columns:minmax(270px,26%) minmax(0,1fr);gap:22px;margin:22px 0}
+aside,.result,#custom{background:var(--white);border:1px solid var(--rule);border-radius:10px;min-width:0}
+aside{padding:22px 24px;align-self:start}
+.row,.status-row,.chart-head{justify-content:space-between;gap:12px}
+label{display:flex;justify-content:space-between;font-size:14px;font-weight:550;margin:17px 0 7px}
+label span{font-weight:400;color:var(--muted)}
+input,select,textarea{background:white;width:100%;min-width:0;padding:9px 11px;border:1px solid #c7d2c5;border-radius:5px;line-height:1.5}
+select{appearance:none;padding-right:32px;font-size:14px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23385a49' fill='none' stroke-width='1.7'/%3E%3C/svg%3E") right 11px center no-repeat}
+#amount{font:600 24px/1.25 Georgia,var(--sans);color:var(--leaf)}
+.quick{gap:7px;margin-top:8px;flex-wrap:wrap}
+.quick button{padding:5px 8px;flex:1;background:var(--paper);white-space:nowrap}
+.quick button[aria-pressed=true]{color:var(--leaf);font-weight:600;border-color:var(--leaf);background:var(--mint)}
+#rules{border-top:1px solid var(--rule);margin-top:20px}
+#rules-note{margin-top:12px;font-size:13px;line-height:1.65}
+.result{padding:26px 32px}
+#feedback,#invalid{margin-top:16px;padding:12px 16px;background:var(--mint);border-radius:6px}
+#invalid,#feedback.error,#import-message.error{color:var(--rust);background:#f7eee7}
+#verdict{font-weight:600;background:#e3eee3;font-size:14px;color:var(--leaf);padding:5px 13px;border-radius:4px}
+#verdict[data-level=fail]{color:var(--rust);background:#f8ebe2}
+#verdict[data-level=check]{color:#6b541e;background:#f5efd8}
+#headline{font-size:clamp(23px,2.2vw,32px);margin-top:15px;letter-spacing:-.5px}
+#explain{color:var(--muted);margin-top:7px;font-size:15px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:22px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:17px 0}
+.metrics div{display:flex;flex-direction:column;gap:4px;padding:0 20px;border-left:1px solid var(--rule)}
+.metrics div:first-child{border:none;padding-left:0}
+.metrics span,.metrics small{font-size:14px;color:var(--muted)}
+.metrics strong{font:500 clamp(26px,2.5vw,37px)/1.23 Georgia,var(--serif)}
+.metrics .bad strong{color:var(--rust)}
+.chart-head{align-items:baseline;flex-wrap:wrap}
+#legend{font-size:13px}
+#chart svg{width:100%;display:block;overflow:visible}
+#chart text{font-family:var(--sans);fill:var(--muted);font-size:13px}
+#chart .marker{font-weight:600;fill:var(--ink)}
+#boundary{margin-top:8px;font-size:14px;padding:12px 15px;background:#f0f4eb;color:#2a523c;border-radius:5px}
+#gap{padding:24px 0}#gap li{margin:12px 0}
+#evidence{margin-left:calc(26% + 22px)}
+details{border-top:1px solid var(--rule)}
+summary{padding:16px 0;font-weight:550}
+.notes{font-size:15px;color:var(--muted);line-height:1.8}
+.notes p{margin:0 0 14px}
+.notes a{color:var(--leaf);overflow-wrap:anywhere}
+.notes ul{padding-left:20px;margin-top:6px}
+.scroll{overflow:auto;margin-bottom:16px}
+table{border-collapse:collapse;font:14px/1.6 var(--sans);width:100%;white-space:nowrap}
+th,td{border-bottom:1px solid var(--rule);text-align:right;padding:9px 12px}
+th:first-child,td:first-child{text-align:left}
+th,tr.current{background:var(--mint)}
+.foot{padding:28px 0 40px;border-top:1px solid var(--rule);margin-top:10px}
+#custom{padding:22px 26px;margin-top:20px}
+#custom p{margin-top:10px;color:var(--muted)}
+.import-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:26px;margin-bottom:15px}
+textarea{font:14px/1.55 ui-monospace,monospace;resize:vertical}
+#template{margin-top:12px}
+@media(min-width:981px) and (max-height:850px){
+  .top{min-height:56px}.actions button{padding:7px 13px}
+  .intro{margin:15px 0 6px;align-items:center}
+  .intro>div{display:flex;align-items:baseline;gap:19px}.intro h1{font-size:30px}
+  .intro p{margin:0;font-size:14px}.tabs button{padding:8px 2px}
+  .main-grid{margin:14px 0;gap:17px}.result{padding:16px 23px}
+  aside{padding:14px 19px}aside h2{font-size:21px}
+  #headline{font-size:25px;margin-top:7px}#explain{margin-top:3px;font-size:14px}
+  label{margin:9px 0 4px}input,select{padding-top:6px;padding-bottom:6px}
+  #amount{font-size:21px}.quick{margin-top:5px}.quick button{padding:4px 6px}
+  #rules{margin-top:12px}#rules-note{margin-top:9px}
+  .metrics{padding:10px 0;margin:12px 0}.metrics div{gap:1px}
+  .metrics strong{font-size:29px}.metrics small{font-size:13px}
+  #boundary{padding:8px 11px;margin-top:3px}
+}
+@media(max-width:980px){
+  .main-grid{grid-template-columns:260px minmax(0,1fr);gap:14px}
+  #evidence{margin:0}.result,aside{padding:18px}.top{gap:22px}.tabs{gap:18px}.tabs span{display:none}
+  .metrics div{padding:0 10px}.metrics span,.metrics small{font-size:13px}
+  .quick button{font-size:13px;padding:5px}.intro{align-items:start;flex-direction:column}
+}
+@media(max-width:740px){
+  .container{width:92%}.top{flex-wrap:wrap;gap:12px;min-height:0;padding:13px 0}
+  .brand{font-size:21px}.brand span{display:none}nav{order:3;width:100%;gap:22px}
+  .actions{gap:6px}.actions button{padding:7px 10px}.intro{margin:22px 0 12px}
+  .tabs{gap:0;justify-content:space-between}.tabs button{font-size:14px;padding:10px 0}.tabs button:last-child{margin:0}
+  .main-grid,.import-grid{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+  #rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+  #limit-field{grid-column:2;grid-row:1/3}#rules-note{grid-column:1/-1}
+  #rules{margin-top:12px}#rules label{font-size:13px}#rules label span{display:none}#limit-field label:after{content:"%"}
+  .metrics div:last-child span{font-size:0}
+  .metrics div:last-child span::after{content:"高参与占比";font-size:12px}
+  .metrics{gap:0;margin:15px 0}.metrics strong{font-size:23px}.metrics div{padding:0 7px}
+  .metrics span,.metrics small{font-size:12px}.status-row{flex-wrap:wrap;gap:7px}
+  #chart text{font-size:12px}#headline{font-size:24px}
+  .chart-head{gap:4px}#custom{padding:16px}#custom .row{flex-wrap:wrap}
+}
+@media print{body{background:white}.container{width:100%}header,.quick,.tabs button[aria-pressed=false],#reset,.foot,#custom{display:none!important}.main-grid{grid-template-columns:220px 1fr}aside,.result{padding:10px}#evidence{margin:0}details{break-inside:avoid}}
+</style>
+<style>/* 雾白、天青、石绿、藕金、香槟金。深墨用于正文和交易曲线。 */
+:root{
+ --sf-paper:#f4f1ea;--sf-mist:#c9d9d6;--sf-stone:#a9c2b0;--sf-brass:#d8b98a;--sf-gilt:#e6cf94;
+ --sf-ink:#123538;--sf-ink2:#21494a;--sf-deep:#1f6160;--sf-quiet:#526865;--sf-ochre:#875d24;--sf-copper:#99462f;
+ --sf-border:#d6dad1;--sf-porcelain:#fffdf8;--sf-wash:#e2ebe4;
+ --sf-display:Georgia,'Songti SC','STSong','Source Han Serif SC','Noto Serif CJK SC',SimSun,serif;
+ --sf-sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+}
+:where(.page,#r1-story,.workspace-shell,#workspace-dialog) select{
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none' stroke='%23395551' stroke-linecap='round' stroke-width='1.6'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 9px center!important;padding-right:30px!important
+}
+/* Embedded in both exported reports and the local lab. Don't inherit individual
+   reports' classes, button defaults, or typography. */
+#sf-global {
+  display:block;position:sticky;top:0;z-index:110;background:#123538;color:#f4f1ea;
+  border-bottom:1px solid #25494b;height:72px;box-sizing:border-box;
+  font:normal 500 15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  letter-spacing:normal;text-align:left;white-space:nowrap;
+}
+#sf-global :is(div,a,button,b,span) {all:unset;box-sizing:border-box}
+#sf-global svg {display:block;flex:none;position:static;max-width:none;margin:0}
+#sf-global :is(a,button) {display:inline-flex;align-items:center;cursor:pointer;gap:7px}
+#sf-global :is(a,button):focus-visible {outline:2px solid #d8b98a;outline-offset:3px;border-radius:3px}
+#sf-global .sf-row {width:min(1320px,92%);height:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:22px}
+#sf-global .sf-logo {color:#f4f1ea;gap:9px}
+#sf-global .sf-symbol {width:36px;height:38px;color:#e6cf94}
+#sf-global .sf-logo b {font:700 24px/1.25 "Songti SC","STSong",serif;letter-spacing:.06em}
+#sf-global .sf-logo span {font:600 12px Georgia,serif;letter-spacing:.13em}
+#sf-global .sf-links {display:flex;height:100%;align-items:stretch;gap:clamp(18px,2.45vw,42px);color:#d4e1dc}
+#sf-global .sf-archive {display:flex;position:relative}
+#sf-global .sf-item {position:relative;line-height:1.4;justify-content:center}
+#sf-global .sf-item:is([aria-current],.sf-selected) {font-weight:600;color:#f8e3b7}
+#sf-global .sf-item:is([aria-current],.sf-selected)::after {content:'';position:absolute;inset:auto 0 -1px;height:3px;background:#e6cf94}
+#sf-global .sf-item:hover,#sf-global .sf-archive button[aria-expanded=true] {color:#f8e3b7}
+#sf-global .sf-archive button[aria-expanded=true] svg {transform:rotate(180deg)}
+#sf-global .sf-present {height:39px;padding:0 17px;background:#e6cf94;color:#133638;border-radius:4px;font-weight:600;font-size:14px}
+#sf-global .sf-present:hover {background:#f1deb2}
+#sf-global .sf-menu {display:none}
+#sf-global .sf-popup {position:absolute;top:calc(100% - 3px);right:-15px;display:grid;min-width:216px;color:#143d40;padding:7px;background:#fffdf8;
+  border:1px solid #dce2d8;border-radius:4px;box-shadow:0 14px 38px #112c2221;
+  max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow-y:auto}
+#sf-global .sf-popup a {font-size:14px;line-height:1.45;min-height:38px;padding:8px 14px;border-radius:4px}
+#sf-global .sf-popup a:is(:hover,[aria-current]) {background:#e7efea;color:#144845}
+#sf-global .sf-popup a[data-sf-group] {margin-top:5px;border-top:1px solid #dfe5dc;border-radius:0}
+#sf-global [hidden],body.presenting #sf-global {display:none!important}
+.sf-page-tools {width:min(1320px,92%);margin:12px auto;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px 20px;color:#516359;font:500 14px/1.6 -apple-system,"PingFang SC",sans-serif}
+.sf-page-tools a {color:#275d47;text-decoration:underline;text-underline-offset:4px}
+body:not(.presenting) .sf-page-tools.topbar {position:static;height:auto;min-height:0;padding:0;border:0;background:none}
+body:not(.presenting) #sf-global ~ .sf-page-tools ~ .shell .rail {top:72px}
+body.presenting .sf-page-tools.topbar {display:flex;width:100%;margin:0}
+@media(max-width:1050px){
+  #sf-global .sf-logo span {display:none}
+  #sf-global .sf-links {gap:18px}
+}
+@media(max-width:820px){
+  #sf-global .sf-row {gap:12px}
+  #sf-global .sf-logo {margin-right:auto;gap:6px}
+  #sf-global .sf-logo span {display:block}
+  #sf-global .sf-present {padding:0 12px}
+  #sf-global .sf-menu {display:flex;order:3;width:38px;height:38px;justify-content:center;border:1px solid #64817c;border-radius:6px}
+  #sf-global .sf-links {display:none}
+  #sf-global .sf-menu[aria-expanded=true] + .sf-links {display:flex;position:absolute;left:0;right:0;top:100%;flex-direction:column;
+    height:auto;max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow:auto;gap:0;background:#123538;padding:8px 4vw 16px;
+    border-top:1px solid #25494b;box-shadow:0 12px 17px #10262016}
+  #sf-global .sf-item {min-height:44px;justify-content:space-between;padding:0 12px}
+  #sf-global .sf-item:is([aria-current],.sf-selected) {background:#285053;border-radius:5px}
+  #sf-global .sf-item:is([aria-current],.sf-selected)::after {display:none}
+  #sf-global .sf-archive {flex-direction:column}
+  #sf-global .sf-popup {position:static;max-height:none;box-shadow:none;min-width:0;border:none;background:none;color:#c9d9d6;padding:4px 0 4px 15px}
+  #sf-global .sf-popup a {min-height:42px}
+}
+@media(max-width:440px){
+  #sf-global .sf-logo span {display:none}
+  #sf-global .sf-logo b {font-size:22px}
+  #sf-global .sf-symbol {width:29px;height:32px}
+}
+@media print {#sf-global,.sf-page-tools {display:none!important}}
+
+#sf-global .sf-logo span{font-size:12px;font-weight:400;letter-spacing:.15em;color:#e2d3af;margin-left:4px}
+#sf-global .sf-present svg{color:#123538}
+#sf-global .sf-item{letter-spacing:.035em}
+#sf-global .sf-present,#sf-global .sf-item{transition:background-color .18s,color .18s}
+@media(max-width:820px){#sf-global .sf-item[aria-current]{color:#f8e3b7}}
+</style></head>
+<body><div id="sf-global" role="navigation" aria-label="穿石主导航">
+<div class="sf-row">
+<a class="sf-logo" href="alpha.html" aria-label="穿石 Stoneflow 首页"><svg class="sf-symbol" aria-hidden="true" viewBox="0 0 40 42" fill="none"><g stroke="currentColor" stroke-width="1.6"><rect x="2.8" y="2.8" width="34.4" height="36.4" rx="8"/><path d="M6.6 24c6-6.4 20.8-6.4 26.8 0M6.6 28c6-6.4 20.8-6.4 26.8 0M9.5 30c6-4.6 15-4.6 21 0" stroke-linecap="round"/></g><path d="M20 6c-1.1 2.7-4.1 5.1-4.1 7.4a4.1 4.1 0 0 0 8.2 0c0-2.3-3-4.7-4.1-7.4z" fill="currentColor"/></svg><b>穿石</b><span>STONEFLOW</span></a>
+<button class="sf-menu" type="button" aria-controls="sf-links" aria-label="导航菜单" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+<div class="sf-links" id="sf-links"><a class="sf-item" href="alpha.html">组合总览</a><a class="sf-item" href="portfolio.html">策略详解</a><a class="sf-item" href="evaluation.html">策略评价</a><a class="sf-item" data-sf-local href="strategies.html#project=alpha_r1">研究工作台</a><div class="sf-archive">
+<button class="sf-item sf-selected" type="button" aria-expanded="false" aria-controls="sf-archive">研究档案<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+<div class="sf-popup" id="sf-archive" hidden><a href="course.html">课程实验</a><a href="5dr.html">5DR 反转</a><a href="breakout.html">20 日突破</a><a href="analysis.html">策略分析</a><a href="full.html">A 股完整报告</a><a href="factors.html">因子观测台</a><a href="evolution.html">因子改进</a><a href="evolution-20261030.html">因子演化初探</a><a data-sf-group href="legacy-alpha.html">五策略归档</a><a href="legacy-portfolio.html">五策略原版汇报</a><a aria-current="page" href="capacity.html">历史容量评审</a></div>
+</div></div>
+<a class="sf-present" href="portfolio.html#present"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="16" height="11" rx="1"/><path d="m8 6 4 2.5-4 2.5zM10 14v4m-4 0h8"/></svg>进入汇报</a>
+</div></div><script>
+(() => {
+  const root = document.getElementById('sf-global');
+  const menu = root.querySelector('.sf-menu'), archive = root.querySelector('.sf-archive button');
+  const panel = root.querySelector('.sf-popup');
+  const open = button => button.getAttribute('aria-expanded') === 'true';
+  function set(button, value) {
+    button.setAttribute('aria-expanded', String(value));
+    if (button === archive) panel.hidden = !value;
+  }
+  function close() { set(archive, false); set(menu, false); }
+  menu.addEventListener('click', () => { set(archive, false); set(menu, !open(menu)); });
+  archive.addEventListener('click', () => set(archive, !open(archive)));
+  document.addEventListener('click', e => {
+    if (!root.contains(e.target) || e.target.closest('a')) close();
+  });
+  document.addEventListener('focusin', e => { if (!root.contains(e.target)) close(); });
+  root.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const trigger = open(archive) ? archive : open(menu) ? menu : null;
+    if (trigger) { e.stopPropagation(); set(trigger, false); trigger.focus(); }
+  });
+  window.addEventListener('pageshow', close);
+})();
+</script><!-- /sf-global --><div class="sf-archive-warning" style="padding:12px 4%;font:15px/1.6 system-ui;background:#f6ecd8;color:#654223;text-align:center">历史归档 · 五策略版本。旧容量估算曾漏计部分退出交易，这里的结果不能用于判断 R1 的表现与容量。 <a style="color:inherit" href="evaluation.html">查看 R1 评价 ↗</a></div>
+<div class="sf-page-tools"><span hidden id="workbench"></span><div class="actions"><button id="record" hidden>记入工作台</button><button id="download" class="primary" disabled>导出评审单</button></div></div>
+<main class="container">
+  <div class="intro"><div><h1>组合扩资评审</h1><p>给策略追加资金之前，先看交易摩擦会吃掉多少收益。</p></div><span id="period"></span></div>
+  <div class="tabs" role="group" aria-label="评审对象">
+    <button data-book="old" aria-pressed="true">原五策略 <span>含小盘反转</span></button>
+    <button data-book="v0" aria-pressed="false">V0 <span>换入 IBES6</span></button>
+    <button data-book="v10" aria-pressed="false">V10 <span>加入 10% 市场</span></button>
+    <button data-book="own" aria-pressed="false">导入团队曲线</button>
+  </div>
+  <div id="feedback" role="status" hidden></div>
+  <section id="custom" hidden>
+    <h2>用自己的压力测试结果评审</h2>
+    <p>导入同一策略、同一时段、同一费用口径下的 2 至 100 个规模点。只在本页计算，切换项目不会上传文件。</p>
+    <div class="import-grid">
+      <div><label for="label">策略名称、版本与区间</label><input id="label" type="text" maxlength="90" placeholder="例如 低波组合 v3，2020–2025">
+        <label for="upload">选择 UTF-8 CSV</label><input type="file" accept=".csv,text/csv" id="upload">
+        <button id="template" class="link">下载示例 CSV</button></div>
+      <div><label for="paste">或粘贴带表头的 CSV</label><textarea id="paste" rows="5" spellcheck="false" placeholder="aum_usd,sharpe,trade_cost_bp,high_participation_pct"></textarea>
+        <div class="row"><button id="example">填入教学样例</button><button class="primary" id="load">载入曲线</button></div></div>
+    </div>
+    <p class="small">列顺序为资金（美元）、相对现金的年化夏普、每成交 1 美元的成本（bp）、订单参与率超过 10% 的股票成交额占比（百分数，填 8 表示 8%）。只接受不带千位分隔符的数值。</p>
+    <p id="import-message" role="status"></p>
+  </section>
+  <div class="main-grid" id="review">
+    <aside>
+      <div class="row"><h2>评审条件</h2><button id="reset" class="link">重置</button></div>
+      <label for="amount">拟管理资金 <span>万美元</span></label>
+      <input id="amount" type="number" min="100" max="30000" value="3000" step="any" inputmode="decimal">
+      <div id="quick" class="quick"></div>
+      <div id="legacy-settings">
+        <label for="cost">成交成本假设</label>
+        <select id="cost">
+          <option value="main">基准冲击 · Y = 0.5</option>
+          <option value="Y1">冲击系数加倍 · Y = 1</option>
+          <option value="open10">小盘开盘可用量为全天的 10%</option>
+          <option value="hshalf">半价差减半</option>
+        </select>
+        <label for="borrow">借券假设</label>
+        <select id="borrow">
+          <option value="B0">B0 · 固定空头分布</option>
+          <option value="B1">B1 · 按月持仓分布</option>
+          <option value="B2" selected>B2 · 中档费率与按月持仓</option>
+          <option value="B3">B3 · 加入难借股代理</option>
+        </select>
+      </div>
+      <div id="v0-settings" hidden><label for="impact">额外冲击系数</label><select id="impact">
+        <option value="10">10 bp</option><option value="20" selected>20 bp</option><option value="30">30 bp</option>
+      </select></div>
+      <div id="rules">
+        <label for="floor">最低夏普 <span>相对现金</span></label>
+        <input id="floor" type="number" min="0" max="10" step="any" value="1" inputmode="decimal">
+        <div id="limit-field"><label for="limit">高参与成交额占比上限 <span>%</span></label>
+        <input id="limit" type="number" min="0" max="100" step="any" value="10" inputmode="decimal"></div>
+        <p id="rules-note" class="small">高参与指单笔股票订单超过可用日成交额的 10%。初筛门槛由使用者设定。</p>
+      </div>
+    </aside>
+    <div class="result">
+      <div id="invalid" role="alert" hidden></div>
+      <section id="readout" aria-live="polite">
+        <div class="status-row"><span id="verdict"></span><span id="basis"></span></div>
+        <h2 id="headline"></h2><p id="explain"></p>
+        <div class="metrics" id="metrics"></div>
+      </section>
+      <section id="visual">
+        <div class="chart-head"><h3>资金规模与成本后夏普</h3><span class="small" id="legend"></span></div>
+        <div id="chart"></div>
+        <p id="boundary"></p>
+      </section>
+      <section id="gap" hidden>
+        <h3>评审前还要补什么</h3>
+        <ol id="missing"></ol>
+        <a href="portfolio.html#performance">查看 V10 的历史收益与回撤</a>
+      </section>
+    </div>
+  </div>
+  <div id="evidence">
+    <details id="table-panel"><summary>核对原始规模点</summary><div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div></details>
+    <details open><summary>计算方法与适用边界</summary><div class="notes" id="method"></div></details>
+    <details id="sources-panel"><summary>查看研究来源与核验范围</summary><div class="notes" id="sources"></div></details>
+  </div>
+  <p class="foot">穿石 Stoneflow　·　历史压力测试用于研究复核，未接入券商成交或实时借券报价。</p>
+</main>
+<noscript>请开启浏览器 JavaScript 以进行交互评审。</noscript>
+<script id="capacity-data" type="application/json">{"meta":{"repository":"XinghaoCui/ALPHA-STRATEGY","snapshot_date":"2026-12-14","branch":"ljf","commit":"1983b6f16a4ee0f36861da4595428aab268063ec","source_directory":"research/ljf/capacity_fiveleg","files":["capacity_grid.csv","cost_grid.csv","capacity_monthly.csv","thresholds.csv"],"ledger":"results/fiveleg_improvement_20261201/p03_pb/p03_ledger_monthly.csv","main_commit":"0eca2216a209fb51b7858fb8d629dfd0e2d71478","main_directory":"results/ibes6_baseline_20261209","main_snapshot":"../alpha_strategy_snapshot","method":"Historical scenario grids for the previous small-cap five-leg portfolio. Not estimates for IBES6 or V10."},"legacy":{"main|B0":{"points":[{"aum":1000000,"sharpe":1.2844581191217583,"cost":13.346291616739554,"high":0.31321092475295603,"monthlyCost":8.06168597688935,"borrow":0.9827157161453101,"mdd":-3.8413722540995066},{"aum":3000000,"sharpe":1.2183818539001994,"cost":16.068547027339452,"high":1.3156805948155528,"monthlyCost":9.706836639558288,"borrow":0.9827157161453101,"mdd":-4.0653264297504155},{"aum":10000000,"sharpe":1.0888546057231079,"cost":21.387645732308794,"high":4.0722838813330355,"monthlyCost":12.92215150824595,"borrow":0.9827157161453101,"mdd":-4.694710122260759},{"aum":30000000,"sharpe":0.8785187215010146,"cost":29.998605338912633,"high":8.383747532877893,"monthlyCost":18.12964483370084,"borrow":0.9827157161453101,"mdd":-5.7305977797674545},{"aum":50000000,"sharpe":0.7336614515763482,"cost":35.928334484588476,"high":11.166257876904428,"monthlyCost":21.717341858434136,"borrow":0.9827157161453101,"mdd":-6.43847372123566},{"aum":100000000,"sharpe":0.4685810824260254,"cost":46.82733135622214,"high":16.050086943807912,"monthlyCost":28.315325373331113,"borrow":0.9827157161453101,"mdd":-7.728067862451771},{"aum":300000000,"sharpe":-0.17671839799584443,"cost":74.07938504760446,"high":26.464632938776518,"monthlyCost":44.83531660316596,"borrow":0.9827157161453101,"mdd":-10.976099611632717}],"flatMonthlyCost":6.039756247698159,"flat":1.366248382142818},"main|B1":{"points":[{"aum":1000000,"sharpe":1.2393066096393812,"cost":13.346291616739554,"high":0.31321092475295603,"monthlyCost":8.06168597688935,"borrow":1.124468070666807,"mdd":-3.964886731482553},{"aum":3000000,"sharpe":1.1731461223334667,"cost":16.068547027339452,"high":1.3156805948155528,"monthlyCost":9.706836639558288,"borrow":1.124468070666807,"mdd":-4.21805460720972},{"aum":10000000,"sharpe":1.043470503730691,"cost":21.387645732308794,"high":4.0722838813330355,"monthlyCost":12.92215150824595,"borrow":1.124468070666807,"mdd":-4.861607638893862},{"aum":30000000,"sharpe":0.8329417100602294,"cost":29.998605338912633,"high":8.383747532877893,"monthlyCost":18.12964483370084,"borrow":1.124468070666807,"mdd":-5.895795181427399},{"aum":50000000,"sharpe":0.6879869772981142,"cost":35.928334484588476,"high":11.166257876904428,"monthlyCost":21.717341858434136,"borrow":1.124468070666807,"mdd":-6.602508677669783},{"aum":100000000,"sharpe":0.42280562637344377,"cost":46.82733135622214,"high":16.050086943807912,"monthlyCost":28.315325373331113,"borrow":1.124468070666807,"mdd":-7.889983689168267},{"aum":300000000,"sharpe":-0.22229202966643807,"cost":74.07938504760446,"high":26.464632938776518,"monthlyCost":44.83531660316596,"borrow":1.124468070666807,"mdd":-11.14152193673016}],"flatMonthlyCost":6.039756247698159,"flat":1.3211840843149256},"main|B2":{"points":[{"aum":1000000,"sharpe":1.3823775293895606,"cost":13.346291616739554,"high":0.31321092475295603,"monthlyCost":8.06168597688935,"borrow":0.6915790835682634,"mdd":-3.617565923989552},{"aum":3000000,"sharpe":1.3162273671602542,"cost":16.068547027339452,"high":1.3156805948155528,"monthlyCost":9.706836639558288,"borrow":0.6915790835682634,"mdd":-3.8419837998501905},{"aum":10000000,"sharpe":1.1865089069014054,"cost":21.387645732308794,"high":4.0722838813330355,"monthlyCost":12.92215150824595,"borrow":0.6915790835682634,"mdd":-4.319458997914227},{"aum":30000000,"sharpe":0.9757346313650636,"cost":29.998605338912633,"high":8.383747532877893,"monthlyCost":18.12964483370084,"borrow":0.6915790835682634,"mdd":-5.35915255257764},{"aum":50000000,"sharpe":0.8304856314650101,"cost":35.928334484588476,"high":11.166257876904428,"monthlyCost":21.717341858434136,"borrow":0.6915790835682634,"mdd":-6.069630825369144},{"aum":100000000,"sharpe":0.5645038983139252,"cost":46.82733135622214,"high":16.050086943807912,"monthlyCost":28.315325373331113,"borrow":0.6915790835682634,"mdd":-7.363969143103988},{"aum":300000000,"sharpe":-0.08395201113717336,"cost":74.07938504760446,"high":26.464632938776518,"monthlyCost":44.83531660316596,"borrow":0.6915790835682634,"mdd":-10.602144373761712}],"flatMonthlyCost":6.039756247698159,"flat":1.4642988187600583},"main|B3":{"points":[{"aum":1000000,"sharpe":1.11987593568739,"cost":13.346291616739554,"high":0.31321092475295603,"monthlyCost":8.06168597688935,"borrow":1.4818918352919221,"mdd":-4.399000058416158},{"aum":3000000,"sharpe":1.0537473138649183,"cost":16.068547027339452,"high":1.3156805948155528,"monthlyCost":9.706836639558288,"borrow":1.4818918352919221,"mdd":-4.728120392825974},{"aum":10000000,"sharpe":0.9241962951019106,"cost":21.387645732308794,"high":4.0722838813330355,"monthlyCost":12.92215150824595,"borrow":1.4818918352919221,"mdd":-5.36846885603075},{"aum":30000000,"sharpe":0.7140421514234376,"cost":29.998605338912633,"high":8.383747532877893,"monthlyCost":18.12964483370084,"borrow":1.4818918352919221,"mdd":-6.397503784721614},{"aum":50000000,"sharpe":0.5694671361620178,"cost":35.928334484588476,"high":11.166257876904428,"monthlyCost":21.717341858434136,"borrow":1.4818918352919221,"mdd":-7.100694172291311},{"aum":100000000,"sharpe":0.30523222567010494,"cost":46.82733135622214,"high":16.050086943807912,"monthlyCost":28.315325373331113,"borrow":1.4818918352919221,"mdd":-8.381746508330867},{"aum":300000000,"sharpe":-0.33624005206257945,"cost":74.07938504760446,"high":26.464632938776518,"monthlyCost":44.83531660316596,"borrow":1.4818918352919221,"mdd":-12.768584070846423}],"flatMonthlyCost":6.039756247698159,"flat":1.2016736121937934},"Y1|B0":{"points":[{"aum":1000000,"sharpe":1.194154584634828,"cost":17.065010368443986,"high":0.3132108546073886,"monthlyCost":10.309102253121297,"borrow":0.9827157161453101,"mdd":-4.171135220250277},{"aum":3000000,"sharpe":1.0614645898277555,"cost":22.510239857471195,"high":1.3162228197830055,"monthlyCost":13.600880167344368,"borrow":0.9827157161453101,"mdd":-4.8302921397421095},{"aum":10000000,"sharpe":0.8014859113630535,"cost":33.15090283585338,"high":4.072338279724584,"monthlyCost":20.036723040913564,"borrow":0.9827157161453101,"mdd":-6.1074629400528435},{"aum":30000000,"sharpe":0.38277280976269656,"cost":50.379561025896855,"high":8.38569437727405,"monthlyCost":30.46683706013228,"borrow":0.9827157161453101,"mdd":-8.145187120956265},{"aum":50000000,"sharpe":0.09936537096789941,"cost":62.24539024189667,"high":11.166656119372188,"monthlyCost":37.657594428505426,"borrow":0.9827157161453101,"mdd":-9.52724869188446},{"aum":100000000,"sharpe":-0.4030491200899873,"cost":84.05805134482162,"high":16.051152450071708,"monthlyCost":50.892681942557644,"borrow":0.9827157161453101,"mdd":-14.00807666343371},{"aum":300000000,"sharpe":-1.5031506697935877,"cost":138.61428705663084,"high":26.464951093171596,"monthlyCost":84.0952878843613,"borrow":0.9827157161453101,"mdd":-32.920230084844846}],"flatMonthlyCost":6.039756247698159,"flat":1.366248382142818},"Y1|B1":{"points":[{"aum":1000000,"sharpe":1.1488894110186696,"cost":17.065010368443986,"high":0.3132108546073886,"monthlyCost":10.309102253121297,"borrow":1.124468070666807,"mdd":-4.33889159798464},{"aum":3000000,"sharpe":1.0160519766979197,"cost":22.510239857471195,"high":1.3162228197830055,"monthlyCost":13.600880167344368,"borrow":1.124468070666807,"mdd":-4.996967202725555},{"aum":10000000,"sharpe":0.755853421943781,"cost":33.15090283585338,"high":4.072338279724584,"monthlyCost":20.036723040913564,"borrow":1.124468070666807,"mdd":-6.2720415368899385},{"aum":30000000,"sharpe":0.33698675429041863,"cost":50.379561025896855,"high":8.38569437727405,"monthlyCost":30.46683706013228,"borrow":1.124468070666807,"mdd":-8.306417121809663},{"aum":50000000,"sharpe":0.053624327059218935,"cost":62.24539024189667,"high":11.166656119372188,"monthlyCost":37.657594428505426,"borrow":1.124468070666807,"mdd":-9.689684911236052},{"aum":100000000,"sharpe":-0.4483891924534581,"cost":84.05805134482162,"high":16.051152450071708,"monthlyCost":50.892681942557644,"borrow":1.124468070666807,"mdd":-14.754107765688062},{"aum":300000000,"sharpe":-1.5459520732061292,"cost":138.61428705663084,"high":26.464951093171596,"monthlyCost":84.0952878843613,"borrow":1.124468070666807,"mdd":-33.78250918441938}],"flatMonthlyCost":6.039756247698159,"flat":1.3211840843149256},"Y1|B2":{"points":[{"aum":1000000,"sharpe":1.2919689758980415,"cost":17.065010368443986,"high":0.3132108546073886,"monthlyCost":10.309102253121297,"borrow":0.6915790835682634,"mdd":-3.9240378318798785},{"aum":3000000,"sharpe":1.1590706928324581,"cost":22.510239857471195,"high":1.3162228197830055,"monthlyCost":13.600880167344368,"borrow":0.6915790835682634,"mdd":-4.455538996041819},{"aum":10000000,"sharpe":0.8985025022540526,"cost":33.15090283585338,"high":4.072338279724584,"monthlyCost":20.036723040913564,"borrow":0.6915790835682634,"mdd":-5.737403005795272},{"aum":30000000,"sharpe":0.47835370043207875,"cost":50.379561025896855,"high":8.38569437727405,"monthlyCost":30.46683706013228,"borrow":0.6915790835682634,"mdd":-7.782623826776025},{"aum":50000000,"sharpe":0.19364621581934857,"cost":62.24539024189667,"high":11.166656119372188,"monthlyCost":37.657594428505426,"borrow":0.6915790835682634,"mdd":-9.169776052864409},{"aum":100000000,"sharpe":-0.31170433655666546,"cost":84.05805134482162,"high":16.051152450071708,"monthlyCost":50.892681942557644,"borrow":0.6915790835682634,"mdd":-12.463597730607512},{"aum":300000000,"sharpe":-1.4210246058175955,"cost":138.61428705663084,"high":26.464951093171596,"monthlyCost":84.0952878843613,"borrow":0.6915790835682634,"mdd":-31.711180583412848}],"flatMonthlyCost":6.039756247698159,"flat":1.4642988187600583},"Y1|B3":{"points":[{"aum":1000000,"sharpe":1.0295076768691824,"cost":17.065010368443986,"high":0.3132108546073886,"monthlyCost":10.309102253121297,"borrow":1.4818918352919221,"mdd":-4.848355780866509},{"aum":3000000,"sharpe":0.8968145542515141,"cost":22.510239857471195,"high":1.3162228197830055,"monthlyCost":13.600880167344368,"borrow":1.4818918352919221,"mdd":-5.503154223121287},{"aum":10000000,"sharpe":0.6371435622908055,"cost":33.15090283585338,"high":4.072338279724584,"monthlyCost":20.036723040913564,"borrow":1.4818918352919221,"mdd":-6.771874686134128},{"aum":30000000,"sharpe":0.21978837817887273,"cost":50.379561025896855,"high":8.38569437727405,"monthlyCost":30.46683706013228,"borrow":1.4818918352919221,"mdd":-8.796101314145144},{"aum":50000000,"sharpe":-0.06210072575535371,"cost":62.24539024189667,"high":11.166656119372188,"monthlyCost":37.657594428505426,"borrow":1.4818918352919221,"mdd":-10.198239866052038},{"aum":100000000,"sharpe":-0.5606319737907315,"cost":84.05805134482162,"high":16.051152450071708,"monthlyCost":50.892681942557644,"borrow":1.4818918352919221,"mdd":-16.624177335332156},{"aum":300000000,"sharpe":-1.646741138999261,"cost":138.61428705663084,"high":26.464951093171596,"monthlyCost":84.0952878843613,"borrow":1.4818918352919221,"mdd":-36.25960275277086}],"flatMonthlyCost":6.039756247698159,"flat":1.2016736121937934},"open10|B0":{"points":[{"aum":1000000,"sharpe":1.2253821735144623,"cost":15.668072822122543,"high":1.5897082876491102,"monthlyCost":9.464918352619064,"borrow":0.9827157161453101,"mdd":-4.097487516380194},{"aum":3000000,"sharpe":1.116415471398954,"cost":20.09048655455144,"high":3.3891010044775696,"monthlyCost":12.138200545935701,"borrow":0.9827157161453101,"mdd":-4.686822264843993},{"aum":10000000,"sharpe":0.9041506090267786,"cost":28.732418257267405,"high":7.124828103774526,"monthlyCost":17.3644010705675,"borrow":0.9827157161453101,"mdd":-5.848248326495931},{"aum":30000000,"sharpe":0.5635674571718897,"cost":42.72493982475815,"high":12.396095445222336,"monthlyCost":25.832927970311562,"borrow":0.9827157161453101,"mdd":-7.703722069572638},{"aum":50000000,"sharpe":0.3322188861369972,"cost":52.36210922701062,"high":15.654312263975035,"monthlyCost":31.67040218074259,"borrow":0.9827157161453101,"mdd":-8.963895357782082},{"aum":100000000,"sharpe":-0.08378169284018767,"cost":70.0786337387619,"high":21.2240671332437,"monthlyCost":42.412553367453704,"borrow":0.9827157161453101,"mdd":-11.24799779313016},{"aum":300000000,"sharpe":-1.0529685620909675,"cost":114.39384509523019,"high":32.419022053974196,"monthlyCost":69.34789007624677,"borrow":0.9827157161453101,"mdd":-26.55567350400497}],"flatMonthlyCost":6.039756247698159,"flat":1.366248382142818},"open10|B1":{"points":[{"aum":1000000,"sharpe":1.180252492256147,"cost":15.668072822122543,"high":1.5897082876491102,"monthlyCost":9.464918352619064,"borrow":1.124468070666807,"mdd":-4.2557514556282765},{"aum":3000000,"sharpe":1.071220503453675,"cost":20.09048655455144,"high":3.3891010044775696,"monthlyCost":12.138200545935701,"borrow":1.124468070666807,"mdd":-4.853733035898289},{"aum":10000000,"sharpe":0.8588518216666843,"cost":28.732418257267405,"high":7.124828103774526,"monthlyCost":17.3644010705675,"borrow":1.124468070666807,"mdd":-6.013253109029682},{"aum":30000000,"sharpe":0.5181700737872852,"cost":42.72493982475815,"high":12.396095445222336,"monthlyCost":25.832927970311562,"borrow":1.124468070666807,"mdd":-7.865678785613872},{"aum":50000000,"sharpe":0.2868054289058035,"cost":52.36210922701062,"high":15.654312263975035,"monthlyCost":31.67040218074259,"borrow":1.124468070666807,"mdd":-9.123779728260818},{"aum":100000000,"sharpe":-0.12911173999390008,"cost":70.0786337387619,"high":21.2240671332437,"monthlyCost":42.412553367453704,"borrow":1.124468070666807,"mdd":-11.424338430658242},{"aum":300000000,"sharpe":-1.097463605802312,"cost":114.39384509523019,"high":32.419022053974196,"monthlyCost":69.34789007624677,"borrow":1.124468070666807,"mdd":-27.194188923463525}],"flatMonthlyCost":6.039756247698159,"flat":1.3211840843149256},"open10|B2":{"points":[{"aum":1000000,"sharpe":1.3230226124335738,"cost":15.668072822122543,"high":1.5897082876491102,"monthlyCost":9.464918352619064,"borrow":0.6915790835682634,"mdd":-3.87420833630866},{"aum":3000000,"sharpe":1.2137687942401585,"cost":20.09048655455144,"high":3.3891010044775696,"monthlyCost":12.138200545935701,"borrow":0.6915790835682634,"mdd":-4.311538318945418},{"aum":10000000,"sharpe":1.000876264932917,"cost":28.732418257267405,"high":7.124828103774526,"monthlyCost":17.3644010705675,"borrow":0.6915790835682634,"mdd":-5.477228618016705},{"aum":30000000,"sharpe":0.6591012543547696,"cost":42.72493982475815,"high":12.396095445222336,"monthlyCost":25.832927970311562,"borrow":0.6915790835682634,"mdd":-7.33952213207939},{"aum":50000000,"sharpe":0.42681618316828823,"cost":52.36210922701062,"high":15.654312263975035,"monthlyCost":31.67040218074259,"borrow":0.6915790835682634,"mdd":-8.604332377270863},{"aum":100000000,"sharpe":0.008879479230292,"cost":70.0786337387619,"high":21.2240671332437,"monthlyCost":42.412553367453704,"borrow":0.6915790835682634,"mdd":-10.89218174296166},{"aum":300000000,"sharpe":-0.9660441029365329,"cost":114.39384509523019,"high":32.419022053974196,"monthlyCost":69.34789007624677,"borrow":0.6915790835682634,"mdd":-25.23356504647827}],"flatMonthlyCost":6.039756247698159,"flat":1.4642988187600583},"open10|B3":{"points":[{"aum":1000000,"sharpe":1.061110560708752,"cost":15.668072822122543,"high":1.5897082876491102,"monthlyCost":9.464918352619064,"borrow":1.4818918352919221,"mdd":-4.765630374553565},{"aum":3000000,"sharpe":0.9523374994290043,"cost":20.09048655455144,"high":3.3891010044775696,"monthlyCost":12.138200545935701,"borrow":1.4818918352919221,"mdd":-5.360634836888501},{"aum":10000000,"sharpe":0.7405728268848712,"cost":28.732418257267405,"high":7.124828103774526,"monthlyCost":17.3644010705675,"borrow":1.4818918352919221,"mdd":-6.5143786499615715},{"aum":30000000,"sharpe":0.401130971755718,"cost":42.72493982475815,"high":12.396095445222336,"monthlyCost":25.832927970311562,"borrow":1.4818918352919221,"mdd":-8.357566687861917},{"aum":50000000,"sharpe":0.17079550583216618,"cost":52.36210922701062,"high":15.654312263975035,"monthlyCost":31.67040218074259,"borrow":1.4818918352919221,"mdd":-9.609386913260797},{"aum":100000000,"sharpe":-0.24289806505924205,"cost":70.0786337387619,"high":21.2240671332437,"monthlyCost":42.412553367453704,"borrow":1.4818918352919221,"mdd":-12.185124026664374},{"aum":300000000,"sharpe":-1.2042579672547473,"cost":114.39384509523019,"high":32.419022053974196,"monthlyCost":69.34789007624677,"borrow":1.4818918352919221,"mdd":-28.80380498269267}],"flatMonthlyCost":6.039756247698159,"flat":1.2016736121937934},"hshalf|B0":{"points":[{"aum":1000000,"sharpe":1.3962309207859043,"cost":8.53535929914298,"high":0.3132116218367312,"monthlyCost":5.1549790568934055,"borrow":0.9827157161453101,"mdd":-3.5527134926103043},{"aum":3000000,"sharpe":1.3306174365798715,"cost":11.257489906063622,"high":1.3157023409959783,"monthlyCost":6.799581462110081,"borrow":0.9827157161453101,"mdd":-3.7771482213540764},{"aum":10000000,"sharpe":1.2018677178740491,"cost":16.57635505767288,"high":4.071987229254984,"monthlyCost":10.013816357074145,"borrow":0.9827157161453101,"mdd":-4.253637192820858},{"aum":30000000,"sharpe":0.9924283666466356,"cost":25.186960290313525,"high":8.382509398347695,"monthlyCost":15.21953791084107,"borrow":0.9827157161453101,"mdd":-5.293534166213676},{"aum":50000000,"sharpe":0.8479252563979516,"cost":31.116457461381557,"high":11.1667016707715,"monthlyCost":18.805999628724038,"borrow":0.9827157161453101,"mdd":-6.004149909628365},{"aum":100000000,"sharpe":0.5829398095231849,"cost":42.015080244809965,"high":16.04965042570297,"monthlyCost":25.401672112887493,"borrow":0.9827157161453101,"mdd":-7.298730499315253},{"aum":300000000,"sharpe":-0.06506753268399496,"cost":69.26656009879154,"high":26.465084282062755,"monthlyCost":41.91564445799329,"borrow":0.9827157161453101,"mdd":-10.519072384396955}],"flatMonthlyCost":6.039756247698159,"flat":1.366248382142818},"hshalf|B1":{"points":[{"aum":1000000,"sharpe":1.3514063130393108,"cost":8.53535929914298,"high":0.3132116218367312,"monthlyCost":5.1549790568934055,"borrow":1.124468070666807,"mdd":-3.676555108623103},{"aum":3000000,"sharpe":1.285701511107425,"cost":11.257489906063622,"high":1.3157023409959783,"monthlyCost":6.799581462110081,"borrow":1.124468070666807,"mdd":-3.900732175977095},{"aum":10000000,"sharpe":1.156788858611599,"cost":16.57635505767288,"high":4.071987229254984,"monthlyCost":10.013816357074145,"borrow":1.124468070666807,"mdd":-4.42125322945861},{"aum":30000000,"sharpe":0.9471311912428872,"cost":25.186960290313525,"high":8.382509398347695,"monthlyCost":15.21953791084107,"borrow":1.124468070666807,"mdd":-5.459444039176398},{"aum":50000000,"sharpe":0.8025119402810222,"cost":31.116457461381557,"high":11.1667016707715,"monthlyCost":18.805999628724038,"borrow":1.124468070666807,"mdd":-6.1688932021325975},{"aum":100000000,"sharpe":0.5373891032419763,"cost":42.015080244809965,"high":16.04965042570297,"monthlyCost":25.401672112887493,"borrow":1.124468070666807,"mdd":-7.461347132531326},{"aum":300000000,"sharpe":-0.1105140583141236,"cost":69.26656009879154,"high":26.465084282062755,"monthlyCost":41.91564445799329,"borrow":1.124468070666807,"mdd":-10.685288742633581}],"flatMonthlyCost":6.039756247698159,"flat":1.3211840843149256},"hshalf|B2":{"points":[{"aum":1000000,"sharpe":1.4939285746241466,"cost":8.53535929914298,"high":0.3132116218367312,"monthlyCost":5.1549790568934055,"borrow":0.6915790835682634,"mdd":-3.3283069263611686},{"aum":3000000,"sharpe":1.428262360523859,"cost":11.257489906063622,"high":1.3157023409959783,"monthlyCost":6.799581462110081,"borrow":0.6915790835682634,"mdd":-3.553206207868209},{"aum":10000000,"sharpe":1.2993628161779156,"cost":16.57635505767288,"high":4.071987229254984,"monthlyCost":10.013816357074145,"borrow":0.6915790835682634,"mdd":-3.9915738121168},{"aum":30000000,"sharpe":1.0895516301150932,"cost":25.186960290313525,"high":8.382509398347695,"monthlyCost":15.21953791084107,"borrow":0.6915790835682634,"mdd":-4.920479424590729},{"aum":50000000,"sharpe":0.9447018713963687,"cost":31.116457461381557,"high":11.1667016707715,"monthlyCost":18.805999628724038,"borrow":0.6915790835682634,"mdd":-5.633706800780325},{"aum":100000000,"sharpe":0.6788952329423694,"cost":42.015080244809965,"high":16.04965042570297,"monthlyCost":25.401672112887493,"borrow":0.6915790835682634,"mdd":-6.933048503119066},{"aum":300000000,"sharpe":0.027907919704837584,"cost":69.26656009879154,"high":26.465084282062755,"monthlyCost":41.91564445799329,"borrow":0.6915790835682634,"mdd":-10.143315273757237}],"flatMonthlyCost":6.039756247698159,"flat":1.4642988187600583},"hshalf|B3":{"points":[{"aum":1000000,"sharpe":1.2323058216921956,"cost":8.53535929914298,"high":0.3132116218367312,"monthlyCost":5.1549790568934055,"borrow":1.4818918352919221,"mdd":-4.014570512968496},{"aum":3000000,"sharpe":1.1666067442630124,"cost":11.257489906063622,"high":1.3157023409959783,"monthlyCost":6.799581462110081,"borrow":1.4818918352919221,"mdd":-4.28747952557178},{"aum":10000000,"sharpe":1.0377672584400235,"cost":16.57635505767288,"high":4.071987229254984,"monthlyCost":10.013816357074145,"borrow":1.4818918352919221,"mdd":-4.930306516632211},{"aum":30000000,"sharpe":0.8284006808011111,"cost":25.186960290313525,"high":8.382509398347695,"monthlyCost":15.21953791084107,"borrow":1.4818918352919221,"mdd":-5.963326295860272},{"aum":50000000,"sharpe":0.684103988469069,"cost":31.116457461381557,"high":11.1667016707715,"monthlyCost":18.805999628724038,"borrow":1.4818918352919221,"mdd":-6.66923975917626},{"aum":100000000,"sharpe":0.4198248947339432,"cost":42.015080244809965,"high":16.04965042570297,"monthlyCost":25.401672112887493,"borrow":1.4818918352919221,"mdd":-7.955248087658406},{"aum":300000000,"sharpe":-0.22468325629177952,"cost":69.26656009879154,"high":26.465084282062755,"monthlyCost":41.91564445799329,"borrow":1.4818918352919221,"mdd":-11.188578482988387}],"flatMonthlyCost":6.039756247698159,"flat":1.2016736121937934}},"v0":{"10":{"impact":1.0822021776731028e-07,"base":1.57505001926931,"slope":4.010500590802784e-06,"points":[{"aum":10000000.0,"sharpe":1.5623677028449223},{"aum":50000000.0,"sharpe":1.546691497632217},{"aum":100000000.0,"sharpe":1.534945013361282},{"aum":300000000.0,"sharpe":1.5055861113987559},{"aum":1000000000.0,"sharpe":1.4482268550254327}]},"20":{"impact":2.1644043553462056e-07,"base":1.57505001926931,"slope":8.021001181605567e-06,"points":[{"aum":10000000.0,"sharpe":1.5496853864205344},{"aum":50000000.0,"sharpe":1.5183329759951238},{"aum":100000000.0,"sharpe":1.4948400074532544},{"aum":300000000.0,"sharpe":1.4361222035282015},{"aum":1000000000.0,"sharpe":1.3214036907815554}]},"30":{"impact":3.2466065330193086e-07,"base":1.57505001926931,"slope":1.2031501772408351e-05,"points":[{"aum":10000000.0,"sharpe":1.5370030699961468},{"aum":50000000.0,"sharpe":1.4899744543580309},{"aum":100000000.0,"sharpe":1.4547350015452265},{"aum":300000000.0,"sharpe":1.3666582956576474},{"aum":1000000000.0,"sharpe":1.194580526537678}]}},"sources":{"capacity_grid.csv":{"sha256":"7ae98047dd648643bbbf34e7c9b2d286137675645076bd7691d800599a192ba1","url":"https://github.com/XinghaoCui/ALPHA-STRATEGY/blob/1983b6f16a4ee0f36861da4595428aab268063ec/research/ljf/capacity_fiveleg/capacity_grid.csv"},"capacity_monthly.csv":{"sha256":"f07c3c4e973a32d4c4a56ed0f215fad675915ccff93f2e4522e7ceed183bd31a","url":"https://github.com/XinghaoCui/ALPHA-STRATEGY/blob/1983b6f16a4ee0f36861da4595428aab268063ec/research/ljf/capacity_fiveleg/capacity_monthly.csv"},"cost_grid.csv":{"sha256":"03900a5f8354100c35f18028d5f6abe6894a77a6e625cb7047bee4f2d773bdd5","url":"https://github.com/XinghaoCui/ALPHA-STRATEGY/blob/1983b6f16a4ee0f36861da4595428aab268063ec/research/ljf/capacity_fiveleg/cost_grid.csv"},"p03_ledger_monthly.csv":{"sha256":"c6f34503e45f84bd3410cfc5e5e2221303d22c71d8acbca6738460d92bc55c0d","url":"https://github.com/XinghaoCui/ALPHA-STRATEGY/blob/1983b6f16a4ee0f36861da4595428aab268063ec/results/fiveleg_improvement_20261201/p03_pb/p03_ledger_monthly.csv"},"thresholds.csv":{"sha256":"999786e9f2432ad0c402055091b3fdd07df86251ed687c411cdaf3ae5ffb3485","url":"https://github.com/XinghaoCui/ALPHA-STRATEGY/blob/1983b6f16a4ee0f36861da4595428aab268063ec/research/ljf/capacity_fiveleg/thresholds.csv"},"capacity_aum_sharpe.csv":{"sha256":"c739f4e53ec77ec9c038bf342eb70cb4ab0409f8952a028feb1dc4b4234858d4","url":"https://github.com/XinghaoCui/ALPHA-STRATEGY/blob/0eca2216a209fb51b7858fb8d629dfd0e2d71478/results/ibes6_baseline_20261209/capacity_aum_sharpe.csv"},"capacity_summary.csv":{"sha256":"b38bf3e0fe3b96c79880d793606adbb4173ae4c0b12088d18d7f45c16f1a4be5","url":"https://github.com/XinghaoCui/ALPHA-STRATEGY/blob/0eca2216a209fb51b7858fb8d629dfd0e2d71478/results/ibes6_baseline_20261209/capacity_summary.csv"},"adoption_monthly_ibes6.csv":{"sha256":"0ea3447ec77ebf76b7f96d37931ce668acb2c731ffac8aa3fea8a6dcca5e822a","url":"https://github.com/XinghaoCui/ALPHA-STRATEGY/blob/0eca2216a209fb51b7858fb8d629dfd0e2d71478/results/ibes6_baseline_20261209/adoption_monthly_ibes6.csv"}},"legacyNotes":"https://github.com/XinghaoCui/ALPHA-STRATEGY/blob/1983b6f16a4ee0f36861da4595428aab268063ec/research/ljf/capacity_fiveleg/README.md","currentNotes":"https://github.com/XinghaoCui/ALPHA-STRATEGY/blob/0eca2216a209fb51b7858fb8d629dfd0e2d71478/results/ibes6_baseline_20261209/orth_ibes_capacity.py"}</script>
+<script>// Pure calculation rules used by the local workspace and the offline report.
+const CapacityReview = (() => {
+  'use strict';
+  const header = 'aum_usd,sharpe,trade_cost_bp,high_participation_pct';
+  function parseCurve(text) {
+    const lines = text.replace(/^\uFEFF/, '').trim().split(/\r?\n/);
+    if (lines.shift()?.trim() !== header) throw Error('表头不匹配，请按示例 CSV 保留四列和单位。');
+    if (lines.length < 2 || lines.length > 100) throw Error('需要 2 至 100 行规模数据。');
+    const curve = lines.map((line, index) => {
+      const fields = line.split(',').map(x => x.trim());
+      const fail = () => { throw Error('第 ' + (index + 2) + ' 行数据无效。请检查四列数值和单位。'); };
+      if (fields.length !== 4 || fields.some(s => !/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s))) fail();
+      const [aum, sharpe, cost, high] = fields.map(Number);
+      if (![aum, sharpe, cost, high].every(Number.isFinite) || !(aum >= 1 && aum <= Number.MAX_SAFE_INTEGER)
+          || !Number.isInteger(aum) || cost < 0 || high < 0 || high > 100) fail();
+      return {aum, sharpe, cost, high};
+    }).sort((a, b) => a.aum - b.aum);
+    if (curve.some((p, i) => i && p.aum === curve[i-1].aum)) throw Error('同一资金规模出现两次，请只导入一条曲线。');
+    return curve;
+  }
+  function estimate(points, aum, v0) {
+    if (!Number.isFinite(aum) || aum < points[0].aum || aum > points.at(-1).aum)
+      throw Error('资金超出已测试范围，不能外推。');
+    const exact = points.find(p => p.aum === aum);
+    if (v0) return {aum, sharpe:v0.base - v0.slope * Math.sqrt(aum), drag:v0.impact * Math.sqrt(aum) * 1e4, exact:!!exact};
+    if (exact) return {...exact, exact:true};
+    const right = points.findIndex(p => p.aum > aum);
+    const a = points[right - 1], b = points[right];
+    const frac = Math.log(aum / a.aum) / Math.log(b.aum / a.aum);
+    const out = {aum, exact:false, bracket:[a.aum, b.aum]};
+    for (const k of ['sharpe', 'high', 'cost', 'monthlyCost', 'borrow', 'mdd']) {
+      if (a[k] !== undefined) out[k] = a[k] + frac * (b[k] - a[k]);
+    }
+    return out;
+  }
+  function firstLimit(points, key, level, lower) {
+    const violates = p => lower ? p[key] < level : p[key] > level;
+    if (violates(points[0])) return {kind:'below', aum:points[0].aum};
+    const i = points.findIndex(violates);
+    if (i < 0) return {kind:'above', aum:points.at(-1).aum};
+    const a = points[i-1], b = points[i];
+    const f = (level - a[key]) / (b[key] - a[key]);
+    return {kind:'cross', aum:a.aum * (b.aum / a.aum) ** f};
+  }
+  function assess(points, aum, floor, limit, v0) {
+    if (!Number.isFinite(floor) || floor < 0 || floor > 10 ||
+        (!v0 && (!Number.isFinite(limit) || limit < 0 || limit > 100))) throw Error('请检查初筛门槛。');
+    const p = estimate(points, aum, v0);
+    const failed = [];
+    if (p.sharpe < floor) failed.push('夏普低于门槛');
+    if (!v0 && p.high > limit) failed.push('高参与成交额占比超限');
+    const bounds = [];
+    if (!v0) {
+      bounds.push({...firstLimit(points, 'sharpe', floor, true), label:'夏普'});
+      bounds.push({...firstLimit(points, 'high', limit, false), label:'高参与成交额占比'});
+    }
+    return {p, failed, bounds, verdict:v0 ? '证据不全' : failed.length ? '未通过初筛' : '通过初筛'};
+  }
+  return {header, parseCurve, estimate, firstLimit, assess};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = CapacityReview;
+
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const data = JSON.parse($('capacity-data').textContent);
+  const local = false;
+  if (local) $('workbench').href = '/strategies#project=alpha_strategy';
+  const names = {old:'原五策略（含小盘隔夜反转）', v0:'V0（IBES6 替代小盘反转）', v10:'V10（90% V0 + 10% 市场）'};
+  const fmt = (v, digits = 2) => v.toLocaleString('zh-CN', {minimumFractionDigits:digits, maximumFractionDigits:digits});
+  const money = x => x >= 1e8 && x % 1e8 === 0 ? fmt(x/1e8, 0) + ' 亿美元' :
+    x < 1e4 ? fmt(x,0) + ' 美元' : fmt(x/1e4, x % 1e4 === 0 ? 0 : x < 1e6 ? 2 : 1) + ' 万美元';
+  const option = id => $(id).selectedOptions[0].textContent;
+  const example = CapacityReview.header + '\n1000000,1.38,12,3\n5000000,1.21,19,8\n10000000,1.08,25,18\n20000000,0.91,34,26\n';
+  let book = 'old', team = null, memo = '', busy = false, lastSaved = '';
+  const desc = {
+    old:[
+      '原五策略含小盘隔夜反转。按执行时点分开处理次日开盘与收盘订单，同一时点先合并净额。假设单日成交，外层权重固定。股票成本按半价差加 Y × 日波动率 × √(订单金额 / 可用成交额) 估算。成交额基准取过去 21 个交易日成交额中位数，日波动率用 63 日数据。1 bp 等于 0.01%。',
+      'B0 按大、中、小盘固定 40% / 30% / 30% 分布，年费率 50 / 150 / 350 bp。B1 沿用费率并改用逐月模拟持仓分布。B2 采用逐月持仓与 35 / 100 / 200 bp。B3 对低于 10 美元且市值排名在 2000 名之后的股票另按年化 10% 计费。所有费率均为假设。',
+      '小圆点对应上游重算的历史情景，深色标记为当前资金。点与点之间按资金规模的对数线性插值，各指标单独估算。高参与成交额占比只看股票成交额。此占比较高时，模型可靠性下降。初筛只比较两项自定门槛，不能据此承诺实盘容量。',
+      '样本反复用于研究。WQ40 历史排名可能受后来入池股票影响，偏差尚未量化。实际成交、借券可得性和分日执行仍待核实。'
+    ],
+    v0:[
+      'V0 用分析师盈利预期修正信号替换小盘反转。上游在已有账本上追加一项冲击，按目标权重变化和 20 日成交额中位数估计。页面按原式把随资金平方根变化的年化冲击均摊到每月，再计算相对现金的夏普。',
+      '此法没有逐笔重计成交。源代码按当期目标名单遍历，可能遗漏已从目标中消失的平仓单，也未按成交前漂移后的持仓算差额。缺少与原五策略同口径的高参与成交额占比，不据此给出扩资通过结论。',
+      '同一上游简化模型在 1 亿美元时，小盘反转与 IBES6 单条策略的平均订单参与率约为 51.5% 和 0.39%。它衡量单条策略的订单大小，不能与组合高参与成交额占比对比。借券费率、I/B/E/S 可得时点及 WQ40 排名仍待核验。'
+    ],
+    v10:[
+      'V10 在已发布的月度收益序列上混合 90% V0 和 10% 市场总收益。已有历史业绩可供查阅。缺少同版本、同执行规则下的逐档容量重算，不能借用 V0 或原五策略的容量结论。',
+      '市场部分还需要指定实际交易工具，并计入增量交易成本与跟踪误差。此页可导出待补证据清单。'
+    ],
+    own:[
+      '导入曲线只在当前浏览器内处理。系统根据所提供的资金、相对现金夏普、单位成交成本和高参与成交额占比评审，无法核实来源。请确保所有行均来自同一账本和同一成本、借券、时间窗口假设。',
+      '按资金从小到大排序，档间按资金对数线性插值，不向区间外推算。对非单调曲线，首次越界后仍可能再次达标。判断当前规模时只用当前估值，使用者应核对原始规模点。'
+    ]
+  };
+
+  function currentSeries() {
+    if (book === 'old') return data.legacy[$('cost').value + '|' + $('borrow').value];
+    if (book === 'v0') return data.v0[$('impact').value];
+    if (book === 'own') return team;
+    return null;
+  }
+  function asText(parent, tag, text, cls) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (cls) el.className = cls;
+    parent.append(el);
+    return el;
+  }
+  function metric(label, value, note, bad = false) {
+    const item = document.createElement('div');
+    if (bad) item.className = 'bad';
+    asText(item,'span',label);
+    asText(item,'strong',value);
+    asText(item,'small',note);
+    $('metrics').append(item);
+  }
+  function showSources() {
+    const panel = $('sources');
+    panel.replaceChildren();
+    if (book === 'own') return;
+    const old = book === 'old';
+    asText(panel, 'p', old
+      ? 'ALPHA-STRATEGY · ljf / 1983b6f · 131 个月。穿石核对原资本账本，复算 B0 和 B2 的 60 条月收益序列，并对照 16 组临界值。B1 与 B3 取自上游汇总表。'
+      : 'ALPHA-STRATEGY · main / 0eca221 · 130 个月。穿石核对了 V0 的 3 组冲击系数与发布的资金规模点。V10 只有组合业绩，缺少对应容量表。');
+    asText(panel, 'p', '核验限于公开派生结果，未从授权行情重新生成订单。');
+    const link = (parent, label, url) => {
+      const a = asText(parent,'a',label);
+      a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    };
+    link(panel, old ? '查看原五策略成本与容量说明' : '查看 V0 冲击模型代码', old ? data.legacyNotes : data.currentNotes);
+    const ul = document.createElement('ul');
+    for (const [file, source] of Object.entries(data.sources)) {
+      if (source.url.includes(data.meta.commit) !== old) continue;
+      const li = document.createElement('li');
+      link(li,file,source.url);
+      asText(li,'span','　SHA-256 ' + source.sha256.slice(0,12) + '…','small').title=source.sha256;
+      ul.append(li);
+    }
+    panel.append(ul);
+  }
+  function table(points) {
+    const h = $('head'), body = $('rows');
+    h.replaceChildren(); body.replaceChildren();
+    const cols = ['资金（美元）','超额夏普'];
+    if (book !== 'v0') cols.push('单位成交成本（bp）','高参与成交额占比');
+    if (book === 'old') cols.push('月均交易成本 / 权益（bp）','年化借券负担','月末最大回撤');
+    const headRow = document.createElement('tr');
+    cols.forEach(c => asText(headRow,'th',c));
+    h.append(headRow);
+    for (const p of points) {
+      const tr = document.createElement('tr');
+      tr.dataset.aum = p.aum;
+      const values = [fmt(p.aum,0),fmt(p.sharpe,3)];
+      if (book !== 'v0') values.push(fmt(p.cost),fmt(p.high)+'%');
+      if (book === 'old') values.push(fmt(p.monthlyCost),fmt(p.borrow)+'%',fmt(p.mdd)+'%');
+      values.forEach(v => asText(tr,'td',v));
+      body.append(tr);
+    }
+  }
+  function plot(points, p, floor, series) {
+    const compact = matchMedia('(min-width:981px) and (max-height:850px)').matches;
+    const w = Math.max(260, $('chart').clientWidth), h = compact ? 176 : w < 470 ? 216 : 239;
+    const left = 46, right = w-19, top = 21, bottom = h-33;
+    const x0 = Math.log(points[0].aum), x1 = Math.log(points.at(-1).aum);
+    const x = a => left + (Math.log(a) - x0) / (x1 - x0) * (right - left);
+    const values = [...points.map(v => v.sharpe), floor];
+    const lo = Math.min(...values), hi = Math.max(...values), pad = (hi-lo)*.12 || .1;
+    const y = v => top + (hi+pad-v)/(hi-lo+2*pad)*(bottom-top);
+    const line = (x1,y1,x2,y2,color,pattern='') =>
+      '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-dasharray="'+pattern+'"/>';
+    const label = (x,y,anchor,text,cls='') =>
+      '<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" class="'+cls+'">'+text+'</text>';
+    let svg = '<svg role="img" aria-label="资金规模与夏普曲线，当前夏普 '+fmt(p.sharpe,3)+'，门槛 '+fmt(floor)+'" viewBox="0 0 '+w+' '+h+'">';
+    for(let i=0; i<=4; i++) {
+      const v = lo - pad + (hi-lo+2*pad) * i/4;
+      svg += line(left,y(v),right,y(v),'#e3e8df') + label(left-8,y(v)+4,'end',fmt(v,1));
+    }
+    const mark = w < 480 ? 2 : 5;
+    let prev = -Infinity;
+    const ticks = points.filter((d,i) => {
+      const coord = x(d.aum);
+      if (i === points.length-1) return true;
+      if (i && (coord-prev < (right-left)/mark || right-coord < 78)) return false;
+      prev = coord; return true;
+    });
+    ticks.forEach((d,i) => {
+      svg += label(x(d.aum),bottom+23,i===0?'start':i===ticks.length-1?'end':'middle',
+        money(d.aum).replace('美元','').replace(' ',''));
+    });
+    svg += line(left,y(floor),right,y(floor),'#b2643e','6 4');
+    const samples = book === 'v0' ? Array.from({length:81},(_,i)=>{
+      const aum = Math.exp(x0+(x1-x0)*i/80);
+      return {aum,sharpe:series.base-series.slope*Math.sqrt(aum)};
+    }) : points;
+    svg += '<polyline fill="none" stroke="#306c4f" stroke-width="2.6" stroke-linejoin="round" points="' +
+      samples.map(d=>x(d.aum)+','+y(d.sharpe)).join(' ')+'"/>';
+    for(const d of points) {
+      svg += '<circle cx="'+x(d.aum)+'" cy="'+y(d.sharpe)+'" r="3.6" fill="#fffefb" stroke="#306c4f" stroke-width="1.8"><title>'+
+        money(d.aum)+'　夏普 '+fmt(d.sharpe,3)+'</title></circle>';
+    }
+    const xx=x(p.aum), yy=y(p.sharpe);
+    svg += line(xx,yy,xx,bottom,'#7a9681','3 4') +
+      '<circle cx="'+xx+'" cy="'+yy+'" r="6" stroke="white" stroke-width="2" fill="#233e32"/>'+
+      label(Math.min(right-18,Math.max(left+18,xx)),yy-13,'middle',fmt(p.sharpe,3),'marker')+'</svg>';
+    $('chart').innerHTML = svg;
+  }
+
+  function feedback(message, isError = false) {
+    $('feedback').hidden = !message;
+    $('feedback').textContent = message;
+    $('feedback').classList.toggle('error', isError);
+  }
+  function setMemo(lines) {
+    memo = lines.length ? lines.join('\n') : '';
+    $('download').disabled = !memo;
+    $('record').disabled = busy || !memo || lastSaved === memo;
+    $('record').textContent = busy ? '正在保存…' : lastSaved === memo && memo ? '已记入工作台' : '记入工作台';
+  }
+  function invalidate(message) {
+    $('readout').hidden = $('visual').hidden = $('gap').hidden = true;
+    $('invalid').textContent = message; $('invalid').hidden = false;
+    setMemo([]);
+  }
+  function describeLimit(bound) {
+    if (bound.kind === 'below') return bound.label+'在最低档已越界';
+    if (bound.kind === 'above') return bound.label+'在测试范围内未越界';
+    return bound.label+'的临界规模约为 ' + fmt(bound.aum/1e4, bound.aum >= 1e6 ? 0 : 2) + ' 万美元';
+  }
+  function evaluate() {
+    feedback('');
+    if (book === 'own' && !team) return;
+    $('invalid').hidden = true;
+    const noCurve = book === 'v10', v0 = book === 'v0', own = book === 'own';
+    const amount = $('amount').valueAsNumber, aum = Math.round(amount*1e4);
+    const floor = $('floor').valueAsNumber, limit = $('limit').valueAsNumber;
+    if (!$('amount').value || !$('amount').validity.valid || !(aum > 0)) {
+      invalidate('请输入 ' + $('amount').min + ' 至 ' + $('amount').max + ' 万美元。超出已知区间时不做外推。'); return;
+    }
+    $('quick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.amount)===amount)));
+    $('rows').querySelectorAll('tr').forEach(tr=>tr.classList.toggle('current',Number(tr.dataset.aum)===aum));
+    $('readout').hidden = false;
+    $('gap').hidden = !noCurve;
+    $('visual').hidden = noCurve;
+    $('metrics').hidden = noCurve;
+    $('metrics').replaceChildren();
+    const lines = ['穿石 · 组合扩资评审单', (own ? team.name : names[book]) + '　｜　' + $('period').textContent,
+      '拟管理资金　'+fmt(aum,0)+' 美元'];
+    if (noCurve) {
+      $('verdict').textContent = '证据不足'; $('verdict').dataset.level='check';
+      $('basis').textContent = 'V10 · 尚无匹配的容量曲线';
+      $('headline').textContent = '暂不能判断 ' + money(aum) + '是否达标';
+      $('explain').textContent = '已有 V10 的历史收益。原五策略已经换过子策略，V0 又少了市场仓位，两条曲线都无法回答这次扩资问题。';
+      const gaps = ['冻结 V10 的权重和可交易市场工具，按实际时点生成并合并订单。',
+        '用同一历史窗口重算价差、冲击、借券、融资及市场工具成本。',
+        '逐档输出净收益和高参与成交额占比，补查历史股票池、数据可得日和可借量。'];
+      $('missing').replaceChildren();
+      gaps.forEach(g=>asText($('missing'),'li',g));
+      setMemo([...lines,'结论　证据不足，未计算 V10 容量。',...gaps.map(g=>'· '+g),
+        '组合历史来源　'+data.meta.main_commit,'https://github.com/'+data.meta.repository+'/blob/'+data.meta.main_commit+'/'+data.meta.main_directory+'/PRESENTATION_MAP.md']);
+      return;
+    }
+    const series = currentSeries();
+    let result;
+    try { result = CapacityReview.assess(series.points,aum,floor,limit,v0 ? series : null); }
+    catch(e) { invalidate(e.message); return; }
+    const {p,failed,bounds,verdict} = result;
+    const basis = p.exact ? (own ? '导入数据点' : '已发布规模点') : v0 ? '按平方根模型复算' : '档间对数插值';
+    $('basis').textContent = basis + (own ? ' · 用户提供，未核验' : v0 ? ' · 简化冲击模型' : ' · 历史情景');
+    $('verdict').textContent = verdict; $('verdict').dataset.level=v0?'check':failed.length?'fail':'pass';
+    const condition = failed.length ? failed.join('，') : '两项指标均达标';
+    const scenario = v0 ? '冲击系数 '+option('impact') : own ? '用户导入的同口径曲线' : option('cost')+'，'+option('borrow');
+    if (v0) {
+      $('headline').textContent = money(aum) + (failed.length ? '的估算夏普低于门槛' : '的估算夏普达到门槛');
+      $('explain').textContent = '只估算额外冲击。缺少同口径的高参与成交额占比，不能给出完整初筛结论。';
+    } else {
+      $('headline').textContent = money(aum) + '，' + condition;
+      $('explain').textContent = failed.length ? '先核对下方越界位置，再调整拟管理资金或检查成本假设。' :
+        '给定门槛下可进入下一步复核，仍需确认实际交易与借券条件。';
+    }
+    metric('成本后夏普',fmt(p.sharpe,3),'门槛 ≥ '+fmt(floor,2),p.sharpe<floor);
+    if (v0) {
+      metric('年化额外冲击',fmt(p.drag,1)+' bp','按总资金估算');
+      metric('高参与成交额占比','缺数据','未按相同规则统计');
+    } else {
+      metric('单位成交成本',fmt(p.cost,1)+' bp','每成交 1 美元');
+      metric('高参与成交额占比',fmt(p.high,2)+'%','上限 '+fmt(limit,2)+'%',p.high>limit);
+    }
+    $('legend').textContent = '虚线为夏普门槛 · 横轴为美元对数刻度';
+    plot(series.points,p,floor,series);
+    let boundary = '';
+    if (!v0) {
+      const first = bounds.filter(b=>b.kind!=='above').sort((a,b)=>a.aum-b.aum)[0];
+      const simultaneous = first && bounds.every(b=>b.kind===first.kind && Math.abs(b.aum-first.aum)<.01);
+      boundary = first ? (simultaneous ? '两项指标同时触及限制。' : first.label+'先触及限制。')+
+        bounds.map(describeLimit).join('，')+'。' : '两个指标在已测试的资金范围内均未越界。';
+      if (own) boundary += ' 仅报告首次越界位置。';
+      else boundary += ' 同一借券口径下，固定单边 10 bp 的夏普为 '+fmt(series.flat,3)+'。';
+    } else {
+      boundary = '这里只诊断 V0。加大资金会提高模型中的冲击成本。模型里因子调整后的收益归零点不能当作可成交规模。';
+    }
+    $('boundary').textContent = boundary;
+    const estimate = p.bracket ? '相邻测试点为 '+p.bracket.map(money).join(' 和 ')+'。' : '';
+    if (estimate) $('explain').textContent += ' '+estimate;
+    if (book === 'old') {
+      const gap = aum * (p.monthlyCost - series.flatMonthlyCost) / 10000;
+      const delta = gap >= 0 ? '多' : '少';
+      const gapText = '按固定权益折算，月均交易成本比单边 10 bp 假设' + delta + '约 ' +
+        fmt(Math.abs(gap),0) + ' 美元。此差额为模型估算。';
+      $('explain').textContent = gapText + (estimate ? ' '+estimate : '');
+      lines.push(gapText);
+    }
+    lines.push('情景　'+scenario,'计算　'+basis+'。'+estimate,
+      '初筛　'+verdict+'。'+(v0?$('headline').textContent:condition)+'。',
+      '成本后夏普　'+fmt(p.sharpe,4)+'，下限 '+floor);
+    if (v0) lines.push('额外年化冲击　'+fmt(p.drag,2)+' bp。缺少可比的高参与成交额占比。');
+    else lines.push('单位成交成本　'+fmt(p.cost,2)+' bp','高参与成交额占比　'+fmt(p.high,3)+'%，上限 '+limit+'%。参与率超过 10% 的股票订单计入分子。');
+    if (book === 'old') lines.push('交易成本占权益　月均 '+fmt(p.monthlyCost,2)+' bp。借券与不可借负担年化 '+fmt(p.borrow,3)+'%。');
+    lines.push(boundary,'',own ? '用户提供，未经核验。下列各档包含导入的原始数值。' :
+      '来源　'+(v0?data.currentNotes:data.legacyNotes),
+      v0?'规模（美元）,夏普':'规模（美元）,夏普,单位成交成本（bp）,高参与成交额占比（%）');
+    for (const d of series.points) lines.push((v0?[d.aum,d.sharpe]:[d.aum,d.sharpe,d.cost,d.high]).join(','));
+    lines.push('', ...desc[book].slice(-2));
+    setMemo(lines);
+  }
+  function setup(resetAmount = false) {
+    const own = book==='own', v0 = book==='v0', v10=book==='v10';
+    const series = currentSeries();
+    $('custom').hidden = !own;
+    $('review').hidden = $('evidence').hidden = own && !team;
+    $('legacy-settings').hidden = book!=='old';
+    $('v0-settings').hidden = !v0;
+    $('rules').hidden = v10; $('limit-field').hidden = v0;
+    $('rules-note').textContent = v0 ? '仅复核夏普门槛。V0 的组合成交额分布尚待补充。' :
+      '高参与指股票订单超过可用日成交额的 10%。两项初筛门槛均可调整。';
+    $('table-panel').hidden = v10;
+    $('sources-panel').hidden = own;
+    $('record').hidden = !local || own;
+    $('period').textContent = own ? (team ? team.name : '由团队提供压力测试数据') :
+      book==='old'?'2015.02 – 2025.12　·　131 个月':'2015.02 – 2025.11　·　130 个月';
+    document.querySelectorAll('[data-book]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.book===book)));
+    $('method').replaceChildren();
+    desc[book].forEach(t=>asText($('method'),'p',t));
+    feedback('');
+    if (own && !team) { setMemo([]); return; }
+    const q = $('quick'); q.replaceChildren();
+    const a = $('amount');
+    a.min = v10 ? .0001 : series.points[0].aum / 1e4;
+    a.max = v10 ? 1e10 : series.points.at(-1).aum / 1e4;
+    const quick = own ? [...new Set([series.points[0], series.points[Math.floor(series.points.length/2)],series.points.at(-1)])].map(pt=>pt.aum/1e4) : [1000,3000,10000];
+    // Preserve the requested budget across model changes, including out-of-range requests.
+    if (resetAmount) a.value = own ? quick[0] : 3000;
+    for (const value of quick) {
+      const item = asText(q,'button',Number(value).toLocaleString('zh-CN',{maximumFractionDigits:4}));
+      item.dataset.amount = value;
+      item.addEventListener('click',()=>{a.value = value; evaluate();});
+    }
+    if (series) table(series.points);
+    showSources();
+    evaluate();
+  }
+
+  function download(name,text,type) {
+    const addr = URL.createObjectURL(new Blob([text],{type}));
+    const a = document.createElement('a'); a.href=addr; a.download=name;
+    a.click(); setTimeout(()=>URL.revokeObjectURL(addr),2000);
+  }
+  function clearTeam() {
+    if (team) { team = null; setup(); }
+    $('import-message').textContent=''; $('import-message').classList.remove('error');
+  }
+  ['label','paste'].forEach(id=>$(id).addEventListener('input', clearTeam));
+  $('example').addEventListener('click',()=>{
+    clearTeam();
+    $('label').value='教学样例 · 合成数据'; $('paste').value=example; $('upload').value='';
+  });
+  $('template').addEventListener('click',()=>download('stoneflow-example.csv',example,'text/csv;charset=utf-8'));
+  $('upload').addEventListener('change',async()=>{
+    const f=$('upload').files[0];
+    if (!f) return;
+    clearTeam(); $('paste').value='';
+    try {
+      if (f.size>128*1024) throw Error('请选用不超过 128 KB 的 CSV。');
+      const content = await f.text();
+      if (f !== $('upload').files[0]) return;
+      clearTeam(); $('paste').value=content;
+    } catch(e) { $('import-message').textContent=e.message; $('import-message').classList.add('error'); }
+  });
+  $('load').addEventListener('click',()=>{
+    clearTeam();
+    try {
+      const name = $('label').value.trim();
+      if (!name) throw Error('请先填写策略名称、版本与区间。');
+      const points=CapacityReview.parseCurve($('paste').value);
+      team = {name,points};
+      setup(true);
+      $('import-message').textContent='已载入 '+points.length+' 个规模点。下方可修改资金和初筛门槛。';
+    } catch(e) { $('import-message').textContent=e.message; $('import-message').classList.add('error'); }
+  });
+  $('download').addEventListener('click',()=>{
+    if (memo) download('stoneflow-review-'+book+'-'+Math.round($('amount').valueAsNumber*1e4)+'.txt',
+      memo+'\n\n生成时间　'+new Date().toLocaleString('zh-CN')+'\n','text/plain;charset=utf-8');
+  });
+  $('record').addEventListener('click',async()=>{
+    if (!local || !memo || busy || book==='own' || memo===lastSaved) return;
+    const snapshot = memo;
+    busy=true; setMemo(memo ? [memo] : []);
+    try {
+      const url = '/api/strategies/alpha_strategy';
+      const state=await fetch(url,{cache:'no-store'});
+      if (!state.ok) throw Error('请确认本机策略工作台已启动。');
+      const active = await state.json();
+      const saved=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'add_entry',kind:'note',expected_revision:active.revision,body:snapshot})});
+      const updated=await saved.json();
+      if (!saved.ok) throw Error(updated.error || '工作记录保存失败。');
+      lastSaved=snapshot;
+      feedback(snapshot===memo?'已记入 ALPHA 的工作记录。':'已保存点击时的评审单。当前条件已有变动。');
+    } catch(e) { feedback('保存未完成。'+e.message,true); }
+    finally { busy=false; setMemo(memo ? [memo] : []); }
+  });
+  document.querySelectorAll('[data-book]').forEach(b=>b.addEventListener('click',()=>{
+    book=b.dataset.book; setup();
+  }));
+  ['cost','impact','borrow'].forEach(id=>$(id).addEventListener('change',()=>setup()));
+  ['amount','floor','limit'].forEach(id=>$(id).addEventListener('input',evaluate));
+  $('reset').addEventListener('click',()=>{
+    $('cost').value='main'; $('borrow').value='B2'; $('impact').value='20';
+    $('floor').value='1'; $('limit').value='10'; setup(true);
+  });
+  let pending;
+  window.addEventListener('resize',()=>{
+    clearTimeout(pending);
+    pending=setTimeout(()=>{
+      if (!$('visual').hidden && !$('review').hidden && memo) {
+        const series=currentSeries();
+        const p=CapacityReview.estimate(series.points,Math.round($('amount').valueAsNumber*1e4),book==='v0'?series:null);
+        plot(series.points,p,$('floor').valueAsNumber,series);
+      }
+    },100);
+  });
+  setup(true);
+})();
+</script>
+</body></html>
