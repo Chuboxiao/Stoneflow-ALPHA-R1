@@ -631,7 +631,7 @@
       allowApi=c.enabled;model=c.model;
       if(allowApi&&(!$('#rv-extra')?.children.length)&&!pending)paint();
     }).catch(()=>{allowApi=false;});
-    return {date:()=>rows===original?asof:null,comparing:()=>!!pair&&!locked,live:()=>liveOpen&&!locked&&stage<2,rolling:()=>rows===original&&showWalk,resize:()=>{}};
+    return {guardReset,date:()=>rows===original?asof:null,comparing:()=>!!pair&&!locked,live:()=>liveOpen&&!locked&&stage<2,rolling:()=>rows===original&&showWalk,resize:()=>{}};
   }
   window.SFMonitor={mount};
 })();

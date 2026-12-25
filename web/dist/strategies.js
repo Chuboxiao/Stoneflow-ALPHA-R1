@@ -410,7 +410,22 @@
     remember();
   }
   window.addEventListener('beforeunload',event=>{if(drafts()){event.preventDefault();event.returnValue='';}});
-  window.addEventListener('hashchange',()=>{if(allowLeave())loadRequest();else remember();});
+  window.addEventListener('hashchange',()=>{
+    // A second deep link can navigate within the same document. Unlike switching
+    // tabs, it requests a specific experiment and must not reuse stale inputs.
+    const request=params();
+    if(!allowLeave()){remember();return;}
+    if(monitor && request.get('tab')==='evolve' &&
+       (request.has('demo') || request.has('month')) &&
+       (!request.has('project') || request.get('project')==='alpha_r1')){
+      if(!monitor.guardReset()){remember();return;}
+      // Replace the mount point so previous input/click listeners cannot run twice.
+      const root=$('#monitor');
+      root.replaceWith(root.cloneNode(false));
+      monitor=null;
+    }
+    loadRequest();
+  });
   async function start(){
     try{
       if(portable){
