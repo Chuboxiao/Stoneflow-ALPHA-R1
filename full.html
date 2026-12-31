@@ -125,25 +125,19 @@ body.presenting .sf-page-tools.topbar {display:flex;width:100%;margin:0}
   });
   window.addEventListener('pageshow', close);
 })();
-</script><!-- /sf-global --><main class="report-body"><div class="report-label">研究区间 2025-01-02 — 2026-09-30 · 只读报告 · 无需课程原始数据</div><div class="contents" aria-label="完整报告目录"><a href="#overview">总览</a><a href="#five-dr">一 · 5DR 全文</a><a href="#breakout">二 · 突破全文</a><a href="#strategy-analysis">收益来源与适用股票</a></div><section id="overview"><h1>穿石 Stoneflow：完整研究报告</h1>
-<p>本次范围：<strong>2025-01-02 → 2026-09-30（424个交易日）</strong>；课程5,451列证券的逐日可用股票池，历史ST／*ST及未知状态不新买。所有价格信号使用cumadj，次日执行，涨停拒买、跌停拒卖，原始股份和现金分别记账。</p>
-<h2>主要结果</h2>
-<div class="table"><table><thead><tr><th>策略家族</th><th>方案</th><th>累计收益</th><th>最大回撤</th></tr></thead><tbody><tr><td>5DR</td><td>基础 5DR · 每日最低20只</td><td>2.76%</td><td>-56.50%</td></tr><tr><td>5DR</td><td>5DR + 流动性</td><td>37.55%</td><td>-47.17%</td></tr><tr><td>20日突破</td><td>普通20日突破</td><td>-23.19%</td><td>-43.87%</td></tr><tr><td>20日突破</td><td>趋势 + ATR仓位与退出</td><td>-11.71%</td><td>-22.75%</td></tr></tbody></table></div>
-<p>5DR流动性版比基础版改善，但仍有47.17%的最大回撤；2026年前三季度亏损20.71%，成本加倍全期只剩0.73%。不能仅引用37.55%的累计收益。</p>
-<p>突破防守版减少基础版的损失和回撤，但仍亏损。其平均仓位42.08%，固定半仓普通突破的收益3.14%、回撤-19.02%；固定半仓参照反而同时取得更高收益和更低回撤，本次无法证明ATR组合优于简单减仓。本作业保留失败与限制，没有把评价期冠军重新包装成样本外方案。</p>
-<h2>新增：策略差异与适用股票</h2>
-<p>已补充实际账户损益归因、共同股票池信号检验、2024固定特征分组、2025选组后2026重新建账，以及正负贡献股票。</p>
-<p><a href="analysis.html">扩展研究全文</a>；原主研究39组与新增17组账户分开校验。新增分析为回顾研究，不包装成盲测。</p>
-<h2>报告入口</h2>
-<p class="item">• <a href="5dr.html">5DR完整报告</a></p>
-<p class="item">• <a href="breakout.html">全池20日突破完整报告</a></p>
-<p class="item">• <a href="https://github.com/Chuboxiao/stoneflow-quant/blob/main/docs/PRECISION_5DR.md">5DR复现与精度说明</a></p>
-<p class="item">• <a href="https://github.com/Chuboxiao/stoneflow-quant/blob/main/docs/PRECISION_BREAKOUT.md">突破复现与精度说明</a></p>
-<p>本页下方包含5DR与突破的报告全文；顶部导航可分别阅读。可编程回测与参数修改见仓库本机运行指南。</p>
-<h2>完成度与限制</h2>
-<p>回测系统支持任意Python状态型策略、模拟时钟与券商、订单／持仓／现金记录；新突破实现用退出意图和实际持仓展示了可扩展性。当前是日频多头目标仓位系统，未包含盘中委托撤改、保证金或真实券商接入。</p>
-<p>主研究当时保存的65项单元测试通过，39组运行通过独立账本重放。新突破191,615个、5DR2,645,229个记账断言；原始数据不上传。扩展研究后，全仓库71项测试通过，新增17组账户账本重放另行保存。</p>
-<p>ST公告时点、真实盘口、官方逐日限价、个税和特殊公司行为仍有数据与模型限制。规则在2026年回顾整理，2024选型只是时间隔离，不能称为真实前瞻预注册。原始个股旧实验保持可读，不与新账户结果拼接。</p></section><section class="report-part" id="five-dr"><h2 class="part-heading">一 · 5DR反转研究全文</h2>
+</script><!-- /sf-global --><main class="report-body"><div class="report-label">研究区间 2025-01-02 — 2026-09-30 · 只读报告 · 无需课程原始数据</div><div class="contents" aria-label="完整报告目录"><a href="#overview">总览</a><a href="#five-dr">一 · 5DR 全文</a><a href="#breakout">二 · 突破全文</a><a href="#strategy-analysis">收益来源与适用股票</a></div><section id="overview"><h1>课程研究存档 · A 股日频多头策略</h1>
+<p>初帛晓在穿石量化实验室完成了两组课程实验，考察短期反转和趋势突破在交易限制下的表现。这些实验展示了穿石如何记录策略假设、成交约束和对照结果。期末项目 ALPHA R1 使用美股多空组合，单独计算绩效和风险。</p>
+<h2>交易规则</h2>
+<p>评价期为 <strong>2025 年 1 月 2 日至 2026 年 9 月 30 日，共 424 个交易日</strong>。每天从课程数据的 5,451 列证券中筛选可交易股票，ST、*ST 及状态未知的股票不新买入。价格信号使用复权序列 <code>cumadj</code>，次日执行，涨停拒买、跌停拒卖，账户分别记录原始股份和现金。</p>
+<h2>对照结果</h2>
+<div class="table"><table><thead><tr><th>策略</th><th>方案</th><th>累计收益</th><th>最大回撤</th></tr></thead><tbody><tr><td>5DR 反转</td><td>每日选择过去 5 日收益最低的 20 只股票</td><td>2.76%</td><td>−56.50%</td></tr><tr><td>5DR 反转</td><td>加入流动性筛选</td><td>37.55%</td><td>−47.17%</td></tr><tr><td>20 日突破</td><td>基础方案</td><td>−23.19%</td><td>−43.87%</td></tr><tr><td>20 日突破</td><td>加入趋势筛选，以平均真实波幅（ATR）调整仓位与退出</td><td>−11.71%</td><td>−22.75%</td></tr></tbody></table></div>
+<p><strong>短期反转对交易成本很敏感。</strong> 加入流动性筛选后，全期累计收益提高至 37.55%，但最大回撤仍达 47.17%，2026 年前三季度亏损 20.71%。将交易成本加倍后，全期累计收益仅为 0.73%。</p>
+<p><strong>突破策略的回撤改善可能来自降低仓位。</strong> 趋势与 ATR 方案的平均仓位为 42.08%。作为对照，固定半仓运行基础突破策略的累计收益为 3.14%，最大回撤为 −19.02%。在这段样本内，简单减仓同时取得了更高的收益和更小的回撤。</p>
+<h2>研究记录与复核范围</h2>
+<p class="item">• <a href="5dr.html">5DR 反转报告</a>记录流动性筛选、换手和费用压力测试。</p>
+<p class="item">• <a href="breakout.html">20 日突破报告</a>比较趋势过滤、仓位控制和退出规则。</p>
+<p class="item">• <a href="analysis.html">策略差异分析</a>按持股拆分账户损益，并在共同股票池上检验信号。研究采用 2024 年的固定特征分组，在 2025 年选组后于 2026 年重新建账。</p>
+<p>本存档提供历史报告和汇总结果，未附课程原始行情。研究规则在 2026 年回顾整理，分年比较仍属历史检验。ST 公告时点、逐日涨跌停价、真实盘口和特殊公司行为等因素都可能影响模拟成交与实际成交的差异。</p></section><section class="report-part" id="five-dr"><h2 class="part-heading">一 · 5DR反转研究全文</h2>
 <p>老师指定的评价区间为 <strong>2025-01-02 至 2026-09-30，共 424 个交易日</strong>。2024 年仅用于历史热身和候选方案选型；2026-10 月行情不进入这次评价。研究使用课程给定的 5,451 列证券，按当日可用信息构造股票池；不能据此证明包内名单覆盖了完整历史市场。</p>
 <p>风险警示股票按ST／*ST处理；5DR按过去5个交易日收益率从低到高选股处理。未指定的持仓数、资金与费用采用下文明确列出的教学设定。</p>
 <h3>先看结论</h3>
@@ -292,7 +286,7 @@ body.presenting .sf-page-tools.topbar {display:flex;width:100%;margin:0}
 <p>在指定样本中，近期弱势股与最强突破股呈现不同后续价格路径；5DR实际持仓更短，盈利金额略覆盖亏损，而普通突破较低的胜率与较长亏损暴露使总账为负。5DR本次盈利不能直接等同于独立超额，突破本次亏损也不能等同于所有股票、所有阶段不适用。</p>
 <p>用2024已知特征划定的高波动股票组，在同一突破规则下取得正净收益；2025选组后2026重新建账优势很弱。更可靠的后续研究应预先冻结分组与排序，在新的未查看区间检验，并比较同风险／同仓位的基准，不能继续用本评价段挑股票调参数。</p>
 <h4>新增校验、来源与复现</h4>
-<p>新增17组真实账户通过独立现金／原始股数／应收／权益重放，219,980个记账断言。每日股票损益与原账户逐日权益变动的最大对账误差：5DR 0.0000000011元，突破0.0000000006元。当前全仓库71项单元测试通过，包括未来数据不改变2024分组、组别分割、重采样可重复、迟到账股利归属和初始资金回撤。</p>
+<p>新增17组模拟账户通过独立现金／原始股数／应收／权益重放，219,980个记账断言。每日股票损益与原账户逐日权益变动的最大对账误差：5DR 0.0000000011元，突破0.0000000006元。当时的 A 股课程实验通过了 71 项单元测试，包括未来数据不改变2024分组、组别分割、重采样可重复、迟到账股利归属和初始资金回撤。</p>
 <p>原两项主研究39组与新增17组分开保存。公司行为参考比例新增核对6条公司公告，见reference/analysis_corporate_reference_overrides.json；实际到账比例不变，不靠放宽容差跳过数据差异。</p>
 <pre><code>python strategy_analysis.py --data-dir /你的路径/feathers --output work/analysis_discovery --provisional
 python tools/fetch_actions.py --requests work/analysis_discovery/needed_actions.json
