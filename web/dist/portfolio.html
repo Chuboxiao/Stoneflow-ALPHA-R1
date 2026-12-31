@@ -20,7 +20,7 @@
 <div class="chapter-top"><span class="eyebrow">02 / STRATEGIES</span><span class="chip">五条策略，不等于五个因子</span></div><h2 id="title-strategies">每个子策略，回答一个不同的问题。</h2><p class="section-intro"><span id="budget-month"></span>选择一项查看依据。</p>
 <div class="strategy-layout"><div id="strategy-list" class="strategy-list" role="group" aria-label="选择子策略"></div><article id="strategy-detail" class="detail-panel" aria-live="polite"></article></div>
 <div class="pipeline"><span>历史可得信息</span><b>→</b><span>信号与目标持仓</span><b>→</b><span>资金配置</span><b>→</b><span>合并账户与费用</span></div>
-<p class="footnote">原组合每半年按前 36 个月波动率的倒数分配资金。IBES6 承接原小盘反转的预算，其他四项保持不变。百分比表示按上游规则还原的资金预算，实际持仓与盈亏贡献需另行核对。</p>
+<p class="footnote">原组合每半年按前 36 个月波动率的倒数分配资金。IBES6 承接原小盘反转的预算，其他四项保持不变。百分比表示按实验规则还原的资金预算，实际持仓与盈亏贡献需另行核对。</p>
 <details class="speaker-notes"><summary>讲解提示</summary><p>点击动量与 IBES 对比两种信息来源，再解释 OLS 提供收益估计、IPCA 描述风险结构。用实际收益相关性和移除单项后的组合表现检验互补性。</p></details>
 </section>
 <section class="chapter" id="netting" aria-labelledby="title-netting">
@@ -38,19 +38,19 @@
 </section>
 <section class="chapter" id="costs" aria-labelledby="title-costs">
 <div class="chapter-top"><span class="eyebrow">05 / COST &amp; STRESS</span><span class="chip">先确认成本，再讨论收益</span></div><h2 id="title-costs">平稳的曲线，也有需要承担的代价。</h2>
-<div class="two-panels"><article class="panel"><h3>V0 账本中的费用</h3><p class="muted">平均月度费用 × 12，占总资金的比例</p><div id="cost-bars" class="bar-list"></div><p class="footnote">交易费、借券费和融资费均来自上游账本结果。借券费率仍为估计；这是费用占比，不是直接相减的复合收益分解。</p></article><article class="panel"><h3>2020 年 3 月压力情景</h3><p class="muted">同一个月份，比较三种暴露</p><div id="crisis-bars" class="bar-list"></div><p class="footnote">固定比较主方案 V10。全样本月末最大回撤较小，并不意味着每个危机月份都优于 V0。</p></article></div>
-<div class="callout"><div><span class="eyebrow">LIQUIDITY</span><h3>换掉小盘策略，交易难度怎样变？</h3><a class="button solid" href="capacity.html">打开扩资评审</a></div><div><p id="capacity-note"></p><p class="footnote">按 1 亿美元规模估算的平均订单 / ADV20。这里只展示上游模型诊断；没有据此认定可交易容量，仍需成交与借券约束。</p></div></div>
+<div class="two-panels"><article class="panel"><h3>V0 账本中的费用</h3><p class="muted">平均月度费用 × 12，占总资金的比例</p><div id="cost-bars" class="bar-list"></div><p class="footnote">交易费、借券费和融资费均来自五策略账本结果。借券费率仍为估计；这是费用占比，不是直接相减的复合收益分解。</p></article><article class="panel"><h3>2020 年 3 月压力情景</h3><p class="muted">同一个月份，比较三种暴露</p><div id="crisis-bars" class="bar-list"></div><p class="footnote">固定比较主方案 V10。全样本月末最大回撤较小，并不意味着每个危机月份都优于 V0。</p></article></div>
+<div class="callout"><div><span class="eyebrow">LIQUIDITY</span><h3>换掉小盘策略，交易难度怎样变？</h3><a class="button solid" href="capacity.html">打开扩资评审</a></div><div><p id="capacity-note"></p><p class="footnote">按 1 亿美元规模估算的平均订单 / ADV20。这里只展示历史实验模型诊断；没有据此认定可交易容量，仍需成交与借券约束。</p></div></div>
 <details class="speaker-notes"><summary>讲解提示</summary><p>费用面板使用 V0 的完整账本。强调市场部分仍是指数收益混合，再用 2020 年 3 月说明“整体回撤更小”与“危机中更安全”不是同一回事。</p></details>
 </section>
 <section class="chapter" id="evidence" aria-labelledby="title-evidence">
-<div class="chapter-top"><span class="eyebrow">06 / EVIDENCE</span><span class="chip">观察到的改善 ≠ 已证实的升级</span></div><h2 id="title-evidence">结果要能比较，结论要有边界。</h2><div class="two-panels"><article class="panel"><h3>替换子策略后的对照</h3><div class="table-scroll"><table><thead><tr><th>版本</th><th>年化收益</th><th>超额夏普</th><th>月末最大回撤</th></tr></thead><tbody id="ablation-table"></tbody></table></div><p class="footnote">相同的 130 个月。四腿版本保留移除小盘腿后的现金预算；IBES6 承接该预算，其他配置不变。</p></article><article class="panel"><h3>改善的不确定性</h3><div id="confidence" class="confidence"></div><p class="footnote">上游配对区块自助法：区块 12 个月、重复 2,000 次。区间跨过零，表示改善尚未得到明确统计支持。</p></article></div>
+<div class="chapter-top"><span class="eyebrow">06 / EVIDENCE</span><span class="chip">观察到的改善 ≠ 已证实的升级</span></div><h2 id="title-evidence">结果要能比较，结论要有边界。</h2><div class="two-panels"><article class="panel"><h3>替换子策略后的对照</h3><div class="table-scroll"><table><thead><tr><th>版本</th><th>年化收益</th><th>超额夏普</th><th>月末最大回撤</th></tr></thead><tbody id="ablation-table"></tbody></table></div><p class="footnote">相同的 130 个月。四腿版本保留移除小盘腿后的现金预算；IBES6 承接该预算，其他配置不变。</p></article><article class="panel"><h3>改善的不确定性</h3><div id="confidence" class="confidence"></div><p class="footnote">历史实验配对区块自助法：区块 12 个月、重复 2,000 次。区间跨过零，表示改善尚未得到明确统计支持。</p></article></div>
 <div class="limits"><article><h3>历史区间反复用于研究</h3><p>2015—2025 年参与过方案选择，不能称为完全独立的最终测试集。</p></article><article><h3>数据时点仍需审计</h3><p>WQ40 排名可能受未来才入池的股票影响，历史排名需要逐日重建。IBES 链接与修订数据的可得时间也待核查。</p></article><article><h3>模拟条件尚未全部验证</h3><p id="fallback-note"></p></article><article><h3>网页复算的范围</h3><p>已从发布的月度结果核对指标；未用原始授权数据独立重跑完整回测。回撤统计仅覆盖月末。</p></article></div>
 <details class="speaker-notes"><summary>讲解提示</summary><p>这页用于回答老师的追问：哪些是观察到的历史事实，哪些仍是假设。可以指出不显著或负面的实验结果，而不把它们隐藏。</p></details>
 </section>
 <section class="chapter" id="conclusion" aria-labelledby="title-conclusion">
 <div class="chapter-top"><span class="eyebrow">07 / WORKSPACE</span><span class="chip">穿石量化团队 · 下一步</span></div><h2 id="title-conclusion">这只组合离实际管理资金还有多远？</h2><div class="three-points conclusion-points"><article><span>01</span><h3>研究员冻结版本</h3><p>锁定五个信号、预算和数据时点，重建历史股票池，检查每次调仓是否只用了当时可得的信息。</p></article><article><span>02</span><h3>组合经理评估配置</h3><p>将 V10 与五策略底仓、被动对照放到同一区间，复核收益来源、风险变化和配置理由。</p></article><article><span>03</span><h3>风控核算可交易规模</h3><p>用新组合的真实目标持仓计算交易、借券与冲击成本，补齐 V10 自己的容量曲线。</p></article></div>
 <div class="closing"><div><h3>请一家小型量化团队试用组合评审。</h3><p>用对方的曲线走一次版本核对、成本压力测试和评审留档，比较人工耗时、复核差错与复用意愿。当前仅有历史结果，尚未接入前向模拟。</p></div><a class="button solid" href="strategies.html">打开策略工作台</a></div>
-<details class="sources"><summary>结果来源、计算口径与版本</summary><p id="source-meta"></p><p>策略与结果：XinghaoCui / ALPHA-STRATEGY。网页展示与月度指标复算：穿石 Stoneflow。原始授权数据库不随页面发布。</p><ul id="source-links"></ul><p>年化收益采用月度复利；波动率按月收益样本标准差 × √12；夏普为月度超额收益均值 / 样本标准差 × √12；最大回撤包含初始净值 1。市场采用上游 FF 市场总收益序列。</p></details>
+<details class="sources" id="sources"><summary>结果来源、计算口径与版本</summary><p id="source-meta"></p><p>五策略实验月账由崔兴昊整理，穿石按月复算指标。以下文件位于作业目录，原始授权数据库不随页面发布。</p><ul id="source-links"></ul><p>年化收益采用月度复利；波动率按月收益样本标准差 × √12；夏普为月度超额收益均值 / 样本标准差 × √12；最大回撤包含初始净值 1。市场采用历史实验 FF 市场总收益序列。</p></details>
 <details class="speaker-notes"><summary>讲解提示</summary><p>穿石先服务自己的策略迭代，再邀请外部团队试用评审流程。可以用旧组合演示容量压力，明确 V10 还缺哪些验证。节省的工时和付费意愿都要靠试用来检验。</p></details>
 </section>
 </main></div>

@@ -1,17 +1,17 @@
-> 本目录保留五策略历史版本，仅供回顾。期末项目使用[四策略 R1 月账](../r1_review/README.md)，两套容量与绩效分开计算。
+# 扩展资料 · 五策略组合的历史月账
 
-# ALPHA-STRATEGY 派生结果快照
+崔兴昊负责策略研究，初帛晓负责组合复算与穿石展示。2026 年 12 月 11 日保存 9 份派生结果，12 月 14 日完成核对并补充两份资金预算表。版本和文件列表见[数据清单](source.json)。
 
-来源：[XinghaoCui/ALPHA-STRATEGY](https://github.com/XinghaoCui/ALPHA-STRATEGY/tree/0eca2216a209fb51b7858fb8d629dfd0e2d71478/results/ibes6_baseline_20261209)。2026-12-11 取用的 9 份 CSV 已于 2026-12-14 与本地克隆的 `origin/main` 逐项比对，所有 Git 文件哈希一致。`source.json` 保留原始来源和本次核对的提交。
+这组实验保留了核心动量、盈利预期修正（IBES6）、WQ40、净股权发行和统计模型五项策略，覆盖 2015 年 2 月至 2025 年 11 月，共 130 个月。**期末项目的[四策略 R1](../r1_review/README.md)不含 WQ40。** 两组实验都以 V10 表示配置 10% 美股大盘，主动组合的构成及绩效须分别核对。
 
-这里只保存上游公开的月度派生结果与汇总，不包含CRSP、Compustat或I/B/E/S原始数据。文件用于穿石组合汇报，不能据此认定已独立复现原始回测。
+## 资金如何分配
 
-`tools/export_portfolio.py`按130个月窗口复算V0、V10、V20、V30以及基准净值，核对收益、超额夏普、波动和月末回撤。置信区间及容量诊断保留上游结果，不在网页重新估计。所有费用口径、数据时点和研究选择问题在汇报中披露。
+五策略组合每半年按过去 36 个月波动率的倒数分配资金，再把权重归一化。替换实验把小盘隔夜反转策略的全部预算转给 IBES6，其他四项的预算保持不变，得到历史 V0。V10、V20 和 V30 分别用总资金的 10%、20% 和 30% 配置美股大盘，剩余资金按历史 V0 的比例分配。
 
-更新时保留旧来源与口径，重新通过指标校验；不要用新数据覆盖旧实验后仍沿用原版本标记。
+`a2_weights.csv` 中的 `IV_ROLL` 和 `core_window_outer_weights.csv` 中的 `iv36_prod / adaptive_outer` 按形成日配对。复算程序检查日期是否缺失或重复、权重是否非负且合计为 1，以及两表结果是否一致。资金预算只能说明计划分配比例，无法直接推断实际持仓、风险贡献或利润贡献。
 
-## 五个子策略的资金预算
+## 如何核对结果
 
-2026-12-14 从同一主分支提交补入两份派生表。按形成日对齐 `a2_weights.csv` 的 `IV_ROLL` 和 `core_window_outer_weights.csv` 的 `iv36_prod / adaptive_outer`。只保留本次 130 个月对应的形成日。任一缺失、重复、权重为负、总和不为 1 或两表不相符均停止构建。
+从 `adoption_monthly_ibes6.csv` 的月度收益出发，根目录的 `tools/export_portfolio.py` 复算四种配置及基准的净值，并与 `blend_summary.csv` 和 `bench_summary.csv` 核对。以历史 V10 为例，复合年化收益为 7.24%，年化超额夏普为 1.75，年化波动率为 2.89%，月末最大回撤为 −1.91%。可在[五策略历史汇报](../../public/legacy-portfolio.html)中查看各配置的表现。
 
-原五策略每半年用过去 36 个月波动率的倒数归一化配资。[H8 的替换规则](https://github.com/XinghaoCui/ALPHA-STRATEGY/blob/0eca2216a209fb51b7858fb8d629dfd0e2d71478/research_ibes_small_replacement_h8.py#L36-L65)把原 `small` 的预算完整转给 IBES6，其他四项不变。网页先据此还原 V0 的资金分配，再乘以五策略底仓占总资金的比例。逐项预算说明计划分配的资金比例，无法据此推断真实持仓、风险或各子策略的利润贡献。
+本目录仅保存派生表。置信区间和容量诊断沿用已保存的估计结果，容量假设见[五策略容量实验](../alpha_capacity_snapshot/README.md)。从个股数据重建这组历史信号还需要 CRSP、Compustat 和 I/B/E/S 的授权原始数据。

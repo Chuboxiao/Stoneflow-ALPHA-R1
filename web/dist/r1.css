@@ -69,7 +69,10 @@ body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 -apple-syst
 .sources summary{font-weight:500}
 .sources summary span{float:right;font:13px/2 var(--num);color:var(--soft)}
 .sources p{max-width:900px;margin-top:14px}
-#references{display:flex;flex-wrap:wrap;gap:5px 22px;font-size:14px;margin-top:12px}
+#sources{scroll-margin-top:96px}
+#references{display:grid;gap:8px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));font-size:14px;margin-top:12px}
+#references div{display:grid;gap:3px;min-width:0;padding:9px 0;border-top:1px solid var(--line)}
+#references code{font-size:13px;color:var(--soft);overflow-wrap:anywhere}
 .page footer{font-size:12px;letter-spacing:.1em}
 .tabs{justify-content:flex-start;border-bottom:1px solid var(--line);gap:30px;flex-wrap:nowrap}
 .tabs button{font-size:17px;padding:11px 0 12px;border-bottom:3px solid transparent;color:var(--soft)}

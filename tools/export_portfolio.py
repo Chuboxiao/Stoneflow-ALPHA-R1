@@ -1,6 +1,6 @@
 """Build an offline portfolio presentation from pinned, published result CSVs.
 
-This recalculates summary statistics; it does not rerun the upstream backtest.
+This recalculates summary statistics; it does not rerun the stock-level backtest.
 Only the Python standard library is needed. No network or licensed input data.
 """
 from __future__ import annotations
@@ -48,10 +48,12 @@ def statistics_for(returns: list[float], rf: list[float]) -> dict:
         drawdowns.append(nav[-1] / peak - 1)
     excess = [a - b for a, b in zip(returns, rf)]
     deviation = statistics.stdev(excess)
+    # Python 3.9 and 3.12 round stdev slightly differently. Canonicalise
+    # the two display metrics, not the input returns or account values.
     return {
         'cagr': nav[-1] ** (12 / len(returns)) - 1,
-        'sharpe': statistics.mean(excess) / deviation * math.sqrt(12) if deviation else None,
-        'vol': statistics.stdev(returns) * math.sqrt(12),
+        'sharpe': round(statistics.mean(excess) / deviation * math.sqrt(12), 12) if deviation else None,
+        'vol': round(statistics.stdev(returns) * math.sqrt(12), 12),
         'mdd': min(drawdowns), 'terminal_nav': nav[-1],
         'nav': nav, 'drawdown': drawdowns, 'returns': returns,
     }
@@ -145,15 +147,10 @@ def build_payload(directory: Path = SNAPSHOT) -> dict:
     for published, calculated in zip(benchmarks, targets):
         if not math.isclose(number(published['terminal_nav']), calculated['terminal_nav'], abs_tol=1e-9):
             raise ValueError('Benchmark NAV reconciliation failed')
-    base_url = f"https://github.com/{meta['repository']}/blob/{meta['commit']}/{meta['source_directory']}"
-    sources = [{'name': name, 'url': f'{base_url}/{name}',
+    names = [*meta['files'], *(Path(p).name for p in meta['budget_files'])]
+    sources = [{'name': name, 'path': 'results/alpha_strategy_snapshot/' + name,
                 'sha256': hashlib.sha256((directory / name).read_bytes()).hexdigest()}
-               for name in meta['files']]
-    for path in meta['budget_files']:
-        name = Path(path).name
-        sources.append({'name': name,
-                        'url': f"https://github.com/{meta['repository']}/blob/{meta['commit']}/{path}",
-                        'sha256': hashlib.sha256((directory / name).read_bytes()).hexdigest()})
+               for name in names]
     adoption = []
     for row in read_csv(directory, 'adoption_summary.csv'):
         adoption.append({'variant': row['variant'], 'cagr': number(row['port_cagr']),
@@ -167,7 +164,7 @@ def build_payload(directory: Path = SNAPSHOT) -> dict:
     return {
         'meta': {**meta, 'months': len(monthly), 'start': months[0], 'end': months[-1],
                  'reconciled': True, 'fallback_months': fallback,
-                 'presentation_url': f'{base_url}/PRESENTATION_MAP.md'},
+                 'notes': 'results/alpha_strategy_snapshot/README.md'},
         'monthly': monthly, 'dates': ['2015-01', *months], 'variants': variants,
         'cash': cash_stats, 'market': market_stats, 'cost': cost,
         'blend_bootstrap': numeric_rows(directory, 'blend_bootstrap.csv'),

@@ -1,8 +1,7 @@
 """Reproduce the R1 portfolio from monthly inputs, offline with Python 3.9+.
 
-Default: replay the public V0 paths. With --source-dir or --source-zip, also
-rebuild budgets and cash flows using the checksum-pinned aggregate tables.
-No private code is imported or extracted. No security-level orders are inferred.
+The course package checks aggregate tables. The public edition uses the monthly snapshot.
+Use --snapshot-only for the portfolio layer alone. No security-level orders are inferred.
 """
 from argparse import ArgumentParser
 import csv
@@ -16,7 +15,7 @@ from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 TABLES = ROOT / "results/r1_review"
-REV = "c9f7071aafc687b2a999a59191d8dfdac53366a2"
+REV = "60d87edb2b89da8dd29fafb392a6cb873addf0d4"
 PACKAGE = "AlphaLab_R1_Code_20261217"
 DIGEST = "10195375e0a56e093c4107b3fa9f31e19412b7f2bfb0b243f30bf2eaadc34a04"
 RELEASE = "results/k6_repair_20261216/release/"
@@ -126,7 +125,25 @@ def account_return(row):
     return fsum(float(row[k]) for k in credits) - fsum(float(row[k]) for k in debits)
 
 
-def rebuild(tables, weights, cash, market):
+def risk_contribution(samples, weights):
+    """Average the monthly shares w_i Cov(X_i, P) / Var(P) using only prior observations."""
+    shares = []
+    for i in range(0, len(weights), STEP):
+        end = WARMUP + i
+        rows = samples[end - WINDOW:end]
+        portfolio = [fsum(v * w for v, w in zip(row, weights[i])) for row in rows]
+        center = mean(portfolio)
+        residuals = [v - center for v in portfolio]
+        denom = fsum(v * v for v in residuals)
+        require(denom > 0, "主动组合的预测方差必须为正")
+        risk = tuple(w * fsum(x * y for x, y in zip(col, residuals)) / denom
+                     for col, w in zip(zip(*rows), weights[i]))
+        # The last allocation may span fewer than six realised months.
+        shares.extend([risk] * min(STEP, len(weights) - i))
+    return [mean(col) for col in zip(*shares)]
+
+
+def rebuild(tables, weights, cash, market, forecast):
     history, ledgers, parts = tables
     require([r["month"] for r in history] == months("2010-02", WARMUP + len(DATES)),
             "风险史月份不连续")
@@ -136,6 +153,7 @@ def rebuild(tables, weights, cash, market):
     require(len(calculated) == len(weights) == len(DATES), "权重数量不符")
     for date, new, ref in zip(DATES, calculated, weights):
         compare(new, ref, date + " 主动预算")
+    compare(risk_contribution(samples, calculated), forecast, "预测方差贡献")
     require(len(parts) == 4 * len(DATES), "损益分项行数不符")
     active = {}
     for bp, (mode, _) in COSTS.items():
@@ -181,7 +199,7 @@ def run(data, exhibit, tables=None):
     market, cash = (benchmarks[key]["returns"] for key in ("market", "cash"))
     require(len(cash) == len(market) == len(DATES), "基准长度不符")
     check_path(mix(cash, market), cash, benchmarks["passive"], "被动对照")
-    rebuilt = rebuild(tables, weights, cash, market) if tables is not None else {}
+    rebuilt = rebuild(tables, weights, cash, market, exhibit["budget"]["forecast"]) if tables is not None else {}
     lookup = {(p["account"], p["bp"], p["drop"], p["policy"]): p for p in data["plans"]}
     require(len(lookup) == len(data["plans"]) == 36, "月账路径重复或缺失")
     cases = [(None, "full")] + [(k, rule) for k in LEGS for rule in ("cash", "iv")]
@@ -206,27 +224,33 @@ def run(data, exhibit, tables=None):
     return summary
 
 
-def main():
+def main(argv=None):
     parser = ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group()
-    inputs.add_argument("--source-dir", type=Path, help="获准使用的 R1 源码根目录")
-    inputs.add_argument("--source-zip", type=Path, help="获准使用的原始 R1 交接包，放在仓库外")
-    args = parser.parse_args()
+    inputs.add_argument("--source-dir", type=Path, help="固定版本的 R1 源码根目录")
+    inputs.add_argument("--source-zip", type=Path, help="原始 R1 交接包，放在仓库外")
+    inputs.add_argument("--snapshot-only", action="store_true", help="仅从已扣费 V0 快照复算组合")
+    args = parser.parse_args(argv)
     try:
+        data = json.loads((TABLES / "review.json").read_bytes())
+        scope = data["meta"]["inputs"]
+        require(scope in ("snapshot", "tables"), "缺少有效的复算范围标记")
         tables = None
         if args.source_zip is not None:
             tables = read_tables(args.source_zip)
-        elif args.source_dir is not None:
-            tables = parse_tables(lambda relative: (args.source_dir / relative).read_bytes())
-        data = json.loads((TABLES / "review.json").read_bytes())
+        elif args.source_dir is not None or (scope == "tables" and not args.snapshot_only):
+            source = args.source_dir or ROOT / "strategy/r1_source"
+            tables = parse_tables(lambda relative: (source / relative).read_bytes())
         exhibits = json.loads((TABLES / "exhibits.json").read_bytes())
         summary = run(data, exhibits, tables)
     except (OSError, ValueError, KeyError, TypeError, BadZipFile, ArithmeticError) as err:
         parser.exit(1, f"复算未通过 · {err}\n")
     if tables is None:
-        print("公开月账 · 以已扣费 V0 和已有预算为输入，未重新估计四策略权重。")
+        print("已保存月账 · 以已扣费 V0 和已有预算为输入，未重新估计四策略权重。")
     else:
-        print("授权汇总表 · 520 个主动权重、520 个主组合月收益及损益分项对账通过。")
+        print("策略汇总表 · 520 个主动权重、520 个主组合月收益及损益分项对账通过。")
+        print("V0 预测方差贡献（核心动量、预期修正、净发行、模型）",
+              " / ".join(f"{v:.2%}" for v in exhibits["budget"]["forecast"]))
     print("2015-02 至 2025-11 · 两档成本，36 条路径和被动对照校验通过。")
     print("账户  费率    期末净值    复合年化    年化波动    最大回撤    超额夏普")
     for (account, bp), s in summary.items():

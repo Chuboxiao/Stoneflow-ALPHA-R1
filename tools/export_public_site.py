@@ -23,7 +23,10 @@ def public_html(key, source):
     html = html.replace('new URLSearchParams(location.search)', 'new URLSearchParams(location.hash.slice(1))')
     html = html.replace('?project=', '#project=')
     html = html.replace('<head>', '<head><meta name="robots" content="noindex">', 1)
-    html = html.replace('<a href="http://127.0.0.1:8765/backtest">本机回测 ↗</a>', '')
+    # Course links refer to the A-share studies. Their offline equivalent is
+    # the course report, distinct from the R1 presentation and trial workspace.
+    html = html.replace('href="http://127.0.0.1:8765/backtest"', 'href="full.html"')
+    html = html.replace('href="full.html">本机回测 ↗', 'href="full.html">A 股回测报告')
     html = html.replace('可运行的实验室在本机：双击仓库中的Start.command，再访问 http://127.0.0.1:8765/backtest 。', '')
     if key == 'legacy-alpha':
         html = html.replace('portfolio.html?present=1', 'portfolio.html#present')
@@ -44,18 +47,17 @@ def public_html(key, source):
                             "  else if (params.has('leg')) updateChapter(1,true);")
         html = re.sub(r"  if \(\['localhost'[^\n]+\n[^\n]+\n  \}\n", '', html)
     if key == 'strategies':
-        html = html.replace('http://127.0.0.1:8765/backtest', 'portfolio.html')
-        html = html.replace('href="portfolio.html">回测实验室', 'href="portfolio.html">组合汇报')
+        html = html.replace('href="full.html">回测实验室', 'href="full.html">A 股回测报告')
         html = html.replace('<a href="http://127.0.0.1:8765/strategies">打开本机工作台 ↗</a>', '')
         html = html.replace('这是公开的策略目录快照。编辑、工作记录和上下文版本保存在本机，不随报告自动发布。',
                             '这里可以查阅策略说明、版本背景和已保存的结果。个人工作记录仅保存在研究者本机。')
         html = html.replace('本机工作台</span></header>', '公开只读快照</span></header>')
     if key == 'evolution':
-        for path, target in [('/', 'alpha.html'), ('/backtest', 'portfolio.html'),
+        for path, target in [('/', 'alpha.html'), ('/backtest', 'full.html'),
                              ('/factors', 'factors.html'), ('/factors/improve', 'evolution.html')]:
             html = html.replace('href="' + path + '"', 'href="' + target + '"')
         html = html.replace('href="/reports/', 'href="')
-        html = html.replace('href="portfolio.html">策略回测', 'href="portfolio.html">组合汇报')
+        html = html.replace('href="full.html">策略回测', 'href="full.html">A 股回测报告')
     return html
 
 

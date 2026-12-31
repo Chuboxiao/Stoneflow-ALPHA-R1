@@ -20,7 +20,7 @@
   const icon=path=>'<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
   const symbols={folder:'M3 6h7l2 2h9v12H3zM3 6V4h7l2 2h7v2',line:'M3 3v17h18M6 14l4-5 4 3 6-8',flask:'M9 3h6M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10',columns:'M3 20h18M6 17v-7h3v7M12 17V4h3v13M18 17v-5h2v5',cycle:'M20 10a8.5 8.5 0 0 0-15-4L3 9m0-5v5h5M4 14a8.5 8.5 0 0 0 15 4l2-3m0 5v-5h-5',book:'M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4zM12 6v15',log:'M14 3H4v18h16V11M9 12l9-9 3 3-9 9-4 1z'};
   const courses=[
-    ['line','策略回测','full.html','/backtest','在实际交易限制下核对订单、费用与持仓。'],
+    ['line','A 股回测报告','full.html',null,'查阅 5DR 反转和 20 日突破的历史结果、交易约束与费用。'],
     ['columns','因子评价','factors.html','/factors','从秩相关、分组回报和覆盖率评估选股信号。'],
     ['cycle','因子进化','evolution.html','/factors/improve','第六讲的三轮筛选共提出九个候选，保留一项。'],
     ['book','全部课程报告','index.html',null,'查看 5DR、突破、股票子集及完整研究。']
@@ -33,8 +33,16 @@
     try{const u=new URL(url);if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password)return u.href;}catch{}
     return '#';
   }
+  function projectSource(p){
+    // Bundled projects always open the evidence shipped with this copy.
+    if(demo(p))return '/reports/alpha.html#sources';
+    if(p.id==='alpha_strategy')return '/reports/legacy-portfolio.html#sources';
+    if(p.id==='five_day_reversal')return '/reports/5dr.html';
+    if(p.id==='twenty_day_breakout')return '/reports/breakout.html';
+    return p.source_url||'';
+  }
   function resultUrl(r){return r.id==='alpha_snapshot_0eca221'?report('legacy-portfolio.html'):safeLink(r.url);}
-  let projects=[],activeId='',tab='overview',dirty=false,busy=false,available=true,transient={},monitor=null,viaStory=false;
+  let projects=[],activeId='',tab='overview',dirty=false,busy=false,available=true,transient={},monitor=null,tuner=null,viaStory=false;
   const active=()=>projects.find(p=>p.id===activeId);
   function status(message='',error=false){
     $('#workspace-status').textContent=message;$('#workspace-status').className='statusline'+(error?' error':dirty?' dirty':'');
@@ -110,44 +118,101 @@
     const url=URL.createObjectURL(new Blob([body],{type:type+';charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
   }
+  const careTabs=['watch','archive','memory','review'];
+  const extraTabs=['context','versions','evolve'];
+  const panelOf=k=>careTabs.includes(k)?'pane-care':'pane-'+k;
+  function navigate(to){
+    status();selectTab(to);window.scrollTo(0,0);
+  }
+  function loadInTuner(next){
+    if(tuner){
+      if(!tuner.loadPlan(next))return;
+      navigate('tune');
+    }else{
+      navigate('tune');
+      tuner.loadPlan(next);
+    }
+  }
+  const care=window.SFCare.mount($('#r1-care'),{data,navigate,tune:loadInTuner,
+    monthChanged:remember,changed:updateCare,error:message=>status(message,true)});
+  const hooks={onArchive:care.archiveRun,openRecord:care.openRecord,related:care.related};
   function remember(){
     const u=new URL(location.href);u.search='';
     const q=new URLSearchParams({project:activeId,tab});
     if(tab==='evolve'&&monitor){const d=monitor.date();if(d)q.set('month',d);}
+    if(tab==='tune'&&tuner)q.set('month',tuner.date());
+    if(demo(active())&&careTabs.includes(tab))q.set('month',care.date());
     if(viaStory)q.set('via','story');
     if(tab==='evolve'&&monitor?.rolling())q.set('demo','walk');
-    else if(tab==='evolve'&&monitor?.comparing())q.set('demo','compare');
-    else if(tab==='evolve'&&monitor?.live())q.set('demo','live');
+    else if(tab==='evolve'&&monitor?.comparing())q.set('demo','classic-pair');
+    else if(tab==='evolve'&&monitor?.live())q.set('demo','classic-live');
+    else if(tab==='evolve')q.set('demo','classic');
     u.hash=q.toString();
     try{history.replaceState(null,'',u);}catch{}
   }
   const tabButtons=$$('.tabs [data-tab]');
   function selectTab(next,save=true){
     const canEvolve=demo(active());$('#tab-evolve').hidden=!canEvolve;
+    $('#tab-tune').hidden=!canEvolve;
+    for(const k of careTabs)$('#tab-'+k).hidden=!canEvolve;
+    $('#extra-tools').open=false;
+    document.body.classList.toggle('r1-active',canEvolve);
     tab=tabButtons.some(t=>!t.hidden&&t.dataset.tab===next)?next:'overview';
     for(const b of tabButtons){
       const on=b.dataset.tab===tab;
-      b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;$('#pane-'+b.dataset.tab).hidden=!on;
+      b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;
+      if(!careTabs.includes(b.dataset.tab))$('#pane-'+b.dataset.tab).hidden=!on;
+    }
+    const isCare=careTabs.includes(tab);
+    $('#pane-care').hidden=!isCare;
+    if(isCare){
+      $('#pane-care').setAttribute('aria-labelledby','tab-'+tab);
+      care.present(tab);
+    }else care.hide();
+    const more=extraTabs.includes(tab);
+    $('#extra-tools summary').textContent=more?$('#tab-'+tab).textContent:'研究工具';
+    $('#extra-tools').classList.toggle('selected',more);
+    if(canEvolve&&tab==='overview')dash(active());
+    if(canEvolve&&tab==='results')renderResults(active());
+    if(canEvolve&&tab==='journal')renderJournal();
+    if(tab==='tune'&&!tuner){
+      tuner=window.SFTuner.mount($('#sf-tuner'),{
+        ...hooks,data,esc,saveFile,example:params().get('demo'),date:params().get('month')||(params().get('demo')==='monthly'?data.dates.at(-1):care.date()),
+        onDate:m=>{care.setDate(m);updateCare();remember();},viaStory,report,
+        journal:()=>{ $('#entry-filter').value='all';$('#journal-query').value='';renderJournal();selectTab('journal');$('#journal-list').scrollIntoView({block:'center'}); },
+        record:async body=>{
+          if(drafts())throw Error('研究日志或策略说明仍有未保存的草稿。请先保存草稿。');
+          await mutate({action:'add_entry',kind:'experiment',body});
+          return !portable||available;
+        }
+      });
     }
     if(tab==='evolve'&&!monitor){
       monitor=window.SFMonitor.mount($('#monitor'),{
-        data,portable,esc,api,saveFile,viaStory,example:params().get('demo'),date:params().get('month'),onDate:remember,report,
+        ...hooks,data,portable,esc,api,saveFile,viaStory,example:({'classic-pair':'compare','classic-live':'live'})[params().get('demo')]||params().get('demo'),date:params().get('month')||care.date(),onDate:remember,report,
         record:async body=>{if(drafts())throw Error('研究日志或策略说明仍有草稿，请先保存。');await mutate({action:'add_entry',kind:'experiment',body});}
       });
     }
+    if(tab==='tune'&&tuner){care.setDate(tuner.date());tuner.refreshMemory();}
     if(tab==='evolve'&&monitor)monitor.resize();
+    updateCare();
     if(save)remember();
     const current=$('#tab-'+tab),strip=$('.tabs');
     if(current.offsetLeft<strip.scrollLeft||current.offsetLeft+current.offsetWidth>strip.scrollLeft+strip.clientWidth)
       strip.scrollLeft=Math.max(0,current.offsetLeft-10);
   }
   tabButtons.forEach(b=>{
-    b.id='tab-'+b.dataset.tab;b.setAttribute('aria-controls','pane-'+b.dataset.tab);
-    $('#pane-'+b.dataset.tab).setAttribute('aria-labelledby',b.id);
-    b.onclick=()=>{status();selectTab(b.dataset.tab);};
+    b.id='tab-'+b.dataset.tab;b.setAttribute('aria-controls',panelOf(b.dataset.tab));
+    $('#'+panelOf(b.dataset.tab)).setAttribute('aria-labelledby',b.id);
+    b.onclick=()=>{
+      if(b.dataset.tab==='tune'&&tuner&&careTabs.includes(tab)&&care.date()!==tuner.date()){
+        loadInTuner({month:care.date(),params:care.plan(),source:'研究员提案'});return;
+      }
+      navigate(b.dataset.tab);
+    };
     b.onkeydown=e=>{
       if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
-      e.preventDefault();const list=tabButtons.filter(t=>!t.hidden);
+      e.preventDefault();const list=tabButtons.filter(t=>!t.hidden&&t.offsetWidth);
       const next=e.key==='Home'?0:e.key==='End'?list.length-1:(list.indexOf(b)+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;
       list[next].focus();list[next].click();
     };
@@ -190,14 +255,38 @@
     ['五日容量','固定本金与复投','five'],['执行优化','漏单与跟踪偏差','adjust'],
     ['融券压力','强制回补与期货对冲','short'],['历史留出','九个月月账回放','oos']
   ];
+  function updateCare(){
+    const c=care.summary(),count=$('#care-count');
+    count.textContent=c.pending;count.hidden=!c.pending;
+    if(!active()||!demo(active()))return;
+    if(tab==='overview')drawSummary();
+  }
+  function drawSummary(){
+    const area=$('#monthly-desk');if(!area)return;
+    const c=care.summary(),x=c.obs,last=c.recent;
+    const state=x.counts?x.counts+' 项预警':'例行检查';
+    area.innerHTML=`<div class="desk-month-head"><div><span class="eyebrow">月末复核　/　历史回放</span><h3>${c.month} <span>·</span> ${state}</h3></div>
+      <button class="text-link" data-switch="watch">查看运行监控　→</button></div>
+      <div class="desk-stream">
+        <button data-switch="watch"><small>当月大盘收益</small><b>${pct(x.last)}</b><span>波动放大倍数　${num(x.ratio)}×</span></button>
+        <button data-switch="archive"><small>截至当月的个人实验</small><b>${c.own.length} <i>条</i></b><span>${last?'最近一笔　'+esc(last.id):'运行对照回测后自动归档'}</span></button>
+        <button data-switch="review"><small>待复核与到期任务${c.showSample?' · 含示例':''}</small><b>${c.pending} <i>项</i></b><span>待复核 ${c.queued}　到期 ${c.ready}　跟踪中 ${c.active}</span></button>
+      </div>
+      <div class="desk-record">
+        ${last?`<span>最近实验　<strong>${esc(last.month)}　${esc(last.source)}</strong>　${last.result.passed?'通过初筛':'未通过初筛'}</span><button class="text-link" data-open-trial="${esc(last.id)}">查看实验与复核 →</button>`:
+        `<span>${c.showSample?'教学示例已开启，审批意见均为模拟。':'还没有个人实验。可先用教学案例了解复核流程。'}</span><button class="text-link" data-examples>${c.showSample?'隐藏教学示例':'显示教学示例'}</button>`}
+      </div>`;
+  }
   function dash(p){
     const todo=p.entries.filter(e=>e.kind==='todo'&&!e.done),recent=p.entries.slice(-3).reverse();
     const resume=demo(p)?
-      '<div class="resume"><div class="block-top"><span>'+icon(symbols.cycle)+' 策略进化</span><small>历史案例</small></div>'+
-      '<h3>月末复核<br>与异常检查</h3><p>从 2020 年 3 月的异常行情切到最近完整月，比较不同市场仓位的收益和回撤。</p>'+
-      '<button class="button gold" data-switch="evolve">进入策略进化</button></div>':
+      `<div class="resume">
+       <div class="block-top"><span>${icon(symbols.cycle)}　组合维护</span><small>V10 · 历史月账</small></div>
+       <h3>检验一次仓位调整</h3><p>改动大盘、现金或子策略预算，用同一段历史核对回撤、波动率和两档交易成本。</p>
+       <div class="resume-links"><button class="button gold" data-tune-current>进入策略调优　→</button><button data-switch="evolve">单参数实验</button></div>
+       <div class="resume-references"><button data-switch="memory">查找历史依据</button><button data-switch="archive">复算旧实验</button></div></div>`:
       '<div class="resume"><div class="block-top">'+icon(symbols.log)+' 下一项研究</div><h3>需要核对什么？</h3><p>'+esc(p.context.open_questions||'把还不确定的假设写下来，设置对照组和验收标准。')+'</p><button class="button gold" data-draft="experiment">设计对照实验</button></div>';
-    const actions=demo(p)?'<a href="'+report('portfolio.html#present')+'">策略汇报</a><a href="'+report('evaluation.html#view=budget')+'">策略评价</a>':p.id==='alpha_strategy'?'<a href="'+report('capacity.html')+'">历史扩资评审</a>':'';
+    const actions=demo(p)?'<a href="'+report('portfolio.html')+'">策略详解</a><a href="'+report('evaluation.html#view=budget')+'">策略评价</a>':p.id==='alpha_strategy'?'<a href="'+report('capacity.html')+'">历史扩资评审</a>':'';
     const thoughts=demo(p)?[
       '对齐留出期月账，复核 2026 年 2 月后的证券映射。',
       '用原订单金额检查五日覆盖，分开记录固定本金和复投档位。',
@@ -212,14 +301,19 @@
     const log='<div class="desk-block ongoing"><div class="block-top"><h3>近期记录</h3><button class="text-link" data-switch="journal">研究日志</button></div>'+
       (recent.length?recent.map(e=>'<article><small>'+kinds[e.kind]+'　'+esc(dates(e.created_at))+'</small><p>'+esc(e.body)+'</p></article>').join(''):
        '<p class="muted">保存一条实验记录，便于下次复盘。</p>')+'</div>';
-    $('#dash').innerHTML='<div class="dash-top">'+performance(p)+resume+'</div>'+
-      '<div class="desk-links">'+actions+'<button data-switch="context">策略说明</button><button data-switch="versions">版本对照 · '+p.versions.length+'</button><button data-switch="results">关联结果 · '+p.results.length+'</button>'+
-      (p.source_url?'<a target="_blank" rel="noopener" href="'+esc(safeLink(p.source_url))+'">来源仓库</a>':'')+'</div>'+
+    const head=demo(p)?`<div class="r1-desk-header"><div><div class="eyebrow">美股多空　/　四策略组合　/　${esc(data.meta.commit.slice(0,8))}</div><h1>ALPHA R1 研究工作台</h1></div>
+      <div><button class="text-link" id="desk-guide">操作指引</button><a class="button" href="${report('portfolio.html#present')}">九页策略汇报　↗</a></div></div>`:'';
+    $('#dash').innerHTML=head+'<div class="dash-top">'+performance(p)+resume+'</div>'+
+      '<div class="desk-links">'+actions+'<button data-switch="context">策略说明</button><button data-switch="versions">版本对照 · '+p.versions.length+'</button><button data-switch="results">资料与报告 · '+p.results.length+'</button>'+
+      (projectSource(p)?'<a target="_blank" rel="noopener" href="'+esc(safeLink(projectSource(p)))+'">研究来源</a>':'')+'</div>'+
+      (demo(p)?'<div class="desk-block" id="monthly-desk"></div>':'')+
       '<div class="dash-lower"><div class="desk-block"><div class="block-top"><h3>'+(demo(p)?'组合实验':'研究设定')+'</h3><button class="text-link" data-switch="results">全部报告</button></div>'+
       (demo(p)?'<div class="quick-research">'+quick+'</div>':'<p>'+esc(p.context.objective||'在策略说明中记录项目目标。')+'</p>')+
       '<div class="continuity"><div class="block-top"><h3>接续第六讲</h3><a class="text-link" href="'+report('evolution.html')+'">查看筛选记录</a></div>'+
       '<p>因子改进实验在三轮里提出 9 个候选，只保留 1 个。把同样的“提出、验证、再筛选”用到组合维护中。</p></div></div><div>'+taskBox+log+'</div></div>';
+    if(demo(p)){$('#desk-guide').onclick=()=>{navigate('watch');care.help();};drawSummary();}
   }
+
   function renderContext(p){
     $('#context-fields').innerHTML=Object.entries(fields).map(([k,label])=>'<label class="field"><span>'+label+'</span><textarea id="context-'+k+'" rows="5" maxlength="20000">'+esc(p.context[k])+'</textarea></label>').join('');
     $('#context-reason').value='';
@@ -229,6 +323,12 @@
     };
   }
   function taskLink(body){
+    if(demo(active())){
+      const matches=[...new Set(body.match(/\bE-[A-F0-9]{8,10}\b/g)||[])];
+      const rows=care.summary().own;
+      const links=matches.filter(id=>rows.some(r=>r.id===id));
+      if(links.length)return links.slice(0,3).map(id=>`<button type="button" class="text-link" data-open-trial="${id}">复核 ${id}</button>`).join(' ');
+    }
     const m=body.match(/evaluation\.html#([a-zA-Z0-9_=&.-]+)/);
     return m?'<a class="text-link" href="'+esc(report('evaluation.html#'+m[1]))+'">重看实验</a>':'';
   }
@@ -260,9 +360,10 @@
     $('#version-list').innerHTML=p.versions.slice().reverse().map(v=>'<article class="version-card"><div><small>'+esc(v.id)+'　·　'+esc(dates(v.created_at))+'</small><h4>'+esc(v.title)+'</h4><p>'+esc(v.reason)+'</p></div><button class="button" data-version="'+esc(v.id)+'">查看版本</button></article>').join('')||'<p class="empty-note">保存第一份版本后，可以把它与当前设定逐项对照。</p>';
   }
   function renderResults(p){
+    $('#report-bridge').innerHTML=demo(p)?`<div class="report-bridge"><a class="button solid" href="${report('portfolio.html#present')}">演示九页汇报 ↗</a><span>在 <button class="text-link" data-tune-current>策略调优</button> 中运行 R1 对照回测，在 <button class="text-link" data-switch="archive">实验台账</button> 中复核结果。</span></div>`:'';
     const result=(name,desc,tag,url)=>'<article class="result-card"><div><small>'+esc(tag)+'</small><h4>'+esc(name)+'</h4><p>'+esc(desc)+'</p></div><a class="button" href="'+esc(url)+'" target="_blank" rel="noopener">打开</a></article>';
     $('#result-list').innerHTML=p.results.slice().reverse().map(r=>result(r.title,r.summary||'无附加说明',
-      r.kind==='manual_link'?'手动关联 · 未核验 · r'+r.context_revision:r.kind==='imported'?'历史结果 · '+(r.source_ref||'').slice(0,8):'课程报告',resultUrl(r))).join('')||'<p class="empty-note">尚未关联结果。可以从已经完成的报告开始登记。</p>';
+      r.kind==='manual_link'?'手动关联 · 未核验 · r'+r.context_revision:r.kind==='imported'?'随项目提供的报告 · '+(r.source_ref||'').slice(0,8):'课程报告',resultUrl(r))).join('')||'<p class="empty-note">尚未关联结果。可以从已经完成的报告开始登记。</p>';
     $('#course-ledger').innerHTML=(demo(p)?'<h3>组合评价</h3><div class="quick-research">'+researchLinks.map(([s,m,k])=>'<a href="'+report('evaluation.html#view='+k)+'">'+icon(symbols.flask)+'<span><b>'+s+'</b><small>'+m+'</small></span></a>').join('')+'</div>':'')+
       '<h3>课程实验</h3>'+courses.map(c=>result(c[1],c[4],portable?'已保存的课程材料':'穿石实验室',courseURL(c))).join('');
   }
@@ -281,6 +382,16 @@
   const close=()=>{if(!busy)dialog.close();};
   $('#close-dialog').onclick=close;
   dialog.oncancel=e=>{if(busy)e.preventDefault();};
+  $('#care-help').onclick=()=>{navigate('watch');care.help();};
+  document.addEventListener('click',e=>{if(!e.target.closest('#extra-tools'))$('#extra-tools').open=false;});
+  $('#extra-tools').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#extra-tools').open=false;$('#extra-tools summary').focus();}});
+  $('#r1-brief').onclick=()=>$('#brief').click();
+  $('#r1-note').onclick=()=>$('#quick-entry').click();
+  $('#r1-select').onclick=()=>{
+    showDialog('切换策略项目','<div class="project-list">'+projects.map(p=>'<button class="project-button" data-choose="'+esc(p.id)+'"><span><strong>'+esc(title(p))+'</strong><small>'+esc(p.market)+'</small></span></button>').join('')+'</div><button class="button" id="r1-add">＋ 新建策略</button><div class="course-links"><div class="side-label">课程实验</div><div id="r1-class">'+$('#course-links').innerHTML+'</div></div>');
+    for(const b of $$('#dialog-body [data-choose]'))b.onclick=()=>{close();switchTo(b.dataset.choose);};
+    $('#r1-add').onclick=()=>{close();$('#new-project').click();};
+  };
   function editor(name,id,fields,button,submit,description=''){
     const body=fields.map(([key,label,n,required,large])=>'<label class="field"><span>'+label+'</span>'+
       (large?'<textarea rows="4" ':'<input ')+'name="'+key+'" maxlength="'+n+'" '+(required?'required':'')+'>'+(large?'</textarea>':'')+'</label>').join('');
@@ -337,7 +448,10 @@
   };
   $('.workspace-main').addEventListener('click',async e=>{
     const b=e.target.closest('button,input[type=checkbox]');if(!b||busy)return;
-    if(b.dataset.switch)selectTab(b.dataset.switch);
+    if(b.dataset.switch)navigate(b.dataset.switch);
+    if(b.dataset.openTrial)care.openRecord(b.dataset.openTrial);
+    if(b.hasAttribute('data-tune-current')){if(tuner&&tuner.date()===care.date())navigate('tune');else loadInTuner({month:care.date(),params:care.plan(),source:'研究员提案'});}
+    if(b.hasAttribute('data-examples')){care.viewSample();dash(active());}
     if(b.dataset.draft)draft(b.dataset.draft);
     if(b.dataset.version){
       const v=active().versions.find(t=>t.id===b.dataset.version);
@@ -351,10 +465,11 @@
   function briefText(){
     const p=active(),tail=p.versions.at(-1);
     const out=['# '+title(p),'市场　'+p.market+'　 /　修订 r'+p.revision+'　 /　'+p.updated_at,
-      '来源　'+(p.source_url||'本机研究')+' '+(p.source_ref||''),
+      '来源　'+(reportLink(projectSource(p))||'本机研究')+' '+(p.source_ref||''),
       '## 下一步',...p.entries.filter(e=>e.kind==='todo'&&!e.done).map(e=>'- [ ] '+e.body),
       p.context.open_questions||'尚未登记待验证的问题。'];
-    if(demo(p))out.push('## 已保存基线','R1 · c9f7071 · 2015.02–2025.11 · 单边 10 bp。V10 复合年化 7.66%，年化波动 3.02%，月末最大回撤 −1.51%，超额夏普 1.80。历史开发样本。2026 回放单列，临时证券映射待核。');
+    if(demo(p))out.push('## 已保存基线','R1 · '+String(data.meta.commit).slice(0,7)+' · 2015.02–2025.11 · 单边 10 bp。V10 复合年化 7.66%，年化波动 3.02%，月末最大回撤 −1.51%，超额夏普 1.80。历史开发样本。2026 回放单列，临时证券映射待核。');
+    if(demo(p))out.push('## 调优实验与复核',care.handoff());
     if(tail){
       const changed=Object.keys(fields).filter(k=>tail.context[k]!==p.context[k]).map(k=>fields[k]);
       out.push('## 相对 '+tail.id+' 的变更',changed.length?changed.join('、'):'六项说明一致。');
@@ -398,24 +513,33 @@
       const leg=q.get('drop'),bp=q.get('bp')==='20'?20:10,a=get(bp),b=get(bp,'iv',leg),c=get(bp,'cash',leg);
       summary='【移除实验】'+name+' · '+bp+' bp · 移除 '+leg+'。完整、留现、重配的复合年化分别为 '+[a,c,b].map(v=>pct(v.cagr)).join('、')+'，月末最大回撤分别为 '+[a,c,b].map(v=>pct(v.mdd)).join('、')+'。';
     }
-    return summary?summary+'\n来源　R1 月账 c9f7071'+url(token):'';
+    return summary?summary+'\n来源　R1 月账 '+String(data.meta.commit).slice(0,7)+url(token):'';
   }
   function loadRequest(){
     const state=params(),id=state.get('project');
     activeId=projects.some(p=>p.id===id)?id:projects.some(p=>demo(p))?'alpha_r1':projects[0].id;
-    tab=state.get('tab')||'overview';viaStory=state.get('via')==='story';clearDraft();dirty=false;render();status();
+    tab=state.get('tab')||'overview';
+    if(demo(active()))care.setDate(state.get('month'));
+    if(tab==='evolve' && [null,'live','compare','monthly'].includes(state.get('demo')))tab='tune';
+    viaStory=state.get('via')==='story';clearDraft();dirty=false;render();status();
     if(demo(active())&&state.has('from')){
       const content=capture(state.get('from'));if(content){draft('experiment',content);status('实验结果已带入。确认内容后点击「添加记录」。');}
     }
     remember();
   }
-  window.addEventListener('beforeunload',event=>{if(drafts()){event.preventDefault();event.returnValue='';}});
+  window.addEventListener('beforeunload',event=>{if(drafts()||tuner?.unsaved()){event.preventDefault();event.returnValue='';}});
   window.addEventListener('hashchange',()=>{
     // A second deep link can navigate within the same document. Unlike switching
     // tabs, it requests a specific experiment and must not reuse stale inputs.
     const request=params();
     if(!allowLeave()){remember();return;}
-    if(monitor && request.get('tab')==='evolve' &&
+    const tuning=request.get('tab')==='tune'||(request.get('tab')==='evolve'&&[null,'live','compare','monthly'].includes(request.get('demo')));
+    if(tuner && tuning &&
+       (request.has('demo')||request.has('month'))){
+      if(!tuner.guardReset()){remember();return;}
+      const root=$('#sf-tuner');root.replaceWith(root.cloneNode(false));tuner=null;
+    }
+    if(monitor && !tuning && request.get('tab')==='evolve' &&
        (request.has('demo') || request.has('month')) &&
        (!request.has('project') || request.get('project')==='alpha_r1')){
       if(!monitor.guardReset()){remember();return;}

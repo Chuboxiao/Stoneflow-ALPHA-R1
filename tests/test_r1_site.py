@@ -124,3 +124,18 @@ class R1SiteTests(TestCase):
             self.assertIn('id="monitor"',source)
             self.assertNotIn('api.openai.com',source)
             self.assertNotIn('Authorization: Bearer',source)
+
+    def test_workbench_combines_the_original_tools_and_one_shared_archive(self):
+        from tools.export_strategy_workspace import render_workspace
+        for html in (render_workspace(public=False), self.files['strategies.html'].decode()):
+            tabs = re.findall(r'<button role="tab" data-tab="([^"]+)"',html)
+            self.assertEqual(set(tabs), {'overview','watch','tune','archive','memory',
+                       'review','journal','results','context','versions','evolve'})
+            self.assertEqual(html.count('id="r1-data"'), 1)
+            self.assertEqual(html.count('id="r1-care"'), 1)
+            self.assertIn('id="workspace-dialog"',html)
+            self.assertIn('id="care-shell"',html)
+            self.assertIn('portfolio.html#present',html)
+            self.assertNotIn('<!-- CARE CSS -->',html)
+            self.assertNotIn('<!-- SCRIPT -->',html)
+            self.assertNotIn('id="monthly"',html)

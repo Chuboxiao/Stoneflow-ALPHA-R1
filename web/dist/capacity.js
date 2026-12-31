@@ -15,13 +15,13 @@
     old:[
       '原五策略含小盘隔夜反转。按执行时点分开处理次日开盘与收盘订单，同一时点先合并净额。假设单日成交，外层权重固定。股票成本按半价差加 Y × 日波动率 × √(订单金额 / 可用成交额) 估算。成交额基准取过去 21 个交易日成交额中位数，日波动率用 63 日数据。1 bp 等于 0.01%。',
       'B0 按大、中、小盘固定 40% / 30% / 30% 分布，年费率 50 / 150 / 350 bp。B1 沿用费率并改用逐月模拟持仓分布。B2 采用逐月持仓与 35 / 100 / 200 bp。B3 对低于 10 美元且市值排名在 2000 名之后的股票另按年化 10% 计费。所有费率均为假设。',
-      '小圆点对应上游重算的历史情景，深色标记为当前资金。点与点之间按资金规模的对数线性插值，各指标单独估算。高参与成交额占比只看股票成交额。此占比较高时，模型可靠性下降。初筛只比较两项自定门槛，不能据此承诺实盘容量。',
+      '小圆点对应预先计算的历史情景，深色标记为当前资金。点与点之间按资金规模的对数线性插值，各指标单独估算。高参与成交额占比只看股票成交额。此占比较高时，模型可靠性下降。初筛只比较两项自定门槛，不能据此承诺实盘容量。',
       '样本反复用于研究。WQ40 历史排名可能受后来入池股票影响，偏差尚未量化。实际成交、借券可得性和分日执行仍待核实。'
     ],
     v0:[
-      'V0 用分析师盈利预期修正信号替换小盘反转。上游在已有账本上追加一项冲击，按目标权重变化和 20 日成交额中位数估计。页面按原式把随资金平方根变化的年化冲击均摊到每月，再计算相对现金的夏普。',
+      'V0 用分析师盈利预期修正信号替换小盘反转。本实验在已有账本上追加一项冲击，按目标权重变化和 20 日成交额中位数估计。页面按原式把随资金平方根变化的年化冲击均摊到每月，再计算相对现金的夏普。',
       '此法没有逐笔重计成交。源代码按当期目标名单遍历，可能遗漏已从目标中消失的平仓单，也未按成交前漂移后的持仓算差额。缺少与原五策略同口径的高参与成交额占比，不据此给出扩资通过结论。',
-      '同一上游简化模型在 1 亿美元时，小盘反转与 IBES6 单条策略的平均订单参与率约为 51.5% 和 0.39%。它衡量单条策略的订单大小，不能与组合高参与成交额占比对比。借券费率、I/B/E/S 可得时点及 WQ40 排名仍待核验。'
+      '同一简化模型在 1 亿美元时，小盘反转与 IBES6 单条策略的平均订单参与率约为 51.5% 和 0.39%。它衡量单条策略的订单大小，不能与组合高参与成交额占比对比。借券费率、I/B/E/S 可得时点及 WQ40 排名仍待核验。'
     ],
     v10:[
       'V10 在已发布的月度收益序列上混合 90% V0 和 10% 市场总收益。已有历史业绩可供查阅。缺少同版本、同执行规则下的逐档容量重算，不能借用 V0 或原五策略的容量结论。',
@@ -60,19 +60,15 @@
     if (book === 'own') return;
     const old = book === 'old';
     asText(panel, 'p', old
-      ? 'ALPHA-STRATEGY · ljf / 1983b6f · 131 个月。穿石核对原资本账本，复算 B0 和 B2 的 60 条月收益序列，并对照 16 组临界值。B1 与 B3 取自上游汇总表。'
-      : 'ALPHA-STRATEGY · main / 0eca221 · 130 个月。穿石核对了 V0 的 3 组冲击系数与发布的资金规模点。V10 只有组合业绩，缺少对应容量表。');
+      ? '五策略容量实验 · 1983b6f · 131 个月。穿石核对原资本账本，复算 B0 和 B2 的 60 条月收益序列，并对照 16 组临界值。B1 与 B3 取自实验汇总表。'
+      : '五策略对照实验 · 0eca221 · 130 个月。穿石核对了 V0 的 3 组冲击系数与发布的资金规模点。V10 只有组合业绩，缺少对应容量表。');
     asText(panel, 'p', '核验限于公开派生结果，未从授权行情重新生成订单。');
-    const link = (parent, label, url) => {
-      const a = asText(parent,'a',label);
-      a.href = url; a.target = '_blank'; a.rel = 'noopener';
-    };
-    link(panel, old ? '查看原五策略成本与容量说明' : '查看 V0 冲击模型代码', old ? data.legacyNotes : data.currentNotes);
+    asText(panel, 'p', '作业目录中的说明文件　'+(old ? data.legacyNotes : data.currentNotes));
     const ul = document.createElement('ul');
-    for (const [file, source] of Object.entries(data.sources)) {
-      if (source.url.includes(data.meta.commit) !== old) continue;
+    for (const source of Object.values(data.sources)) {
+      if (source.commit !== (old ? data.meta.commit : data.meta.main_commit)) continue;
       const li = document.createElement('li');
-      link(li,file,source.url);
+      asText(li,'code',source.path);
       asText(li,'span','　SHA-256 ' + source.sha256.slice(0,12) + '…','small').title=source.sha256;
       ul.append(li);
     }
@@ -196,7 +192,7 @@
       $('missing').replaceChildren();
       gaps.forEach(g=>asText($('missing'),'li',g));
       setMemo([...lines,'结论　证据不足，未计算 V10 容量。',...gaps.map(g=>'· '+g),
-        '组合历史来源　'+data.meta.main_commit,'https://github.com/'+data.meta.repository+'/blob/'+data.meta.main_commit+'/'+data.meta.main_directory+'/PRESENTATION_MAP.md']);
+        '组合历史来源　'+data.meta.main_commit,data.currentNotes]);
       return;
     }
     const series = currentSeries();

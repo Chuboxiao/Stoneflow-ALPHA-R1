@@ -129,16 +129,15 @@ def v0_sensitivity():
 
 def build_payload(directory=SNAPSHOT):
     meta = json.loads((directory / 'source.json').read_text(encoding='utf-8'))
-    base = 'https://github.com/' + meta['repository'] + '/blob/'
-    legacy = base + meta['commit'] + '/' + meta['source_directory'] + '/'
-    current = base + meta['main_commit'] + '/' + meta['main_directory'] + '/'
+    legacy_dir = 'results/alpha_capacity_snapshot/'
+    current_dir = 'results/alpha_strategy_snapshot/'
     sources = {f.name: {'sha256': hashlib.sha256(f.read_bytes()).hexdigest(),
-                        'url': (base + meta['commit'] + '/' + meta['ledger'] if f.name == 'p03_ledger_monthly.csv'
-                                else (legacy if f.parent == directory else current) + f.name)}
+                        'path': (legacy_dir if f.parent == directory else current_dir) + f.name,
+                        'commit': meta['commit' if f.parent == directory else 'main_commit']}
                for f in [*sorted(directory.glob('*.csv')), CURRENT / 'capacity_aum_sharpe.csv',
                          CURRENT / 'capacity_summary.csv', CURRENT / 'adoption_monthly_ibes6.csv']}
     return dict(meta=meta, legacy=legacy_curves(directory), v0=v0_sensitivity(), sources=sources,
-                legacyNotes=legacy + 'README.md', currentNotes=current + 'orth_ibes_capacity.py')
+                legacyNotes=legacy_dir + 'README.md', currentNotes=current_dir + 'README.md')
 
 
 def export_files():

@@ -220,6 +220,9 @@
 .rv-pair-results thead th:nth-child(4){background:#f1e7cf}
 .rv-pair-check{display:flex;gap:5px 18px;align-items:baseline;flex-wrap:wrap;padding:8px 12px;background:#f8f0de;color:#784a1c;font-size:14px;margin:5px 0;border-left:3px solid #b38b42}
 .rv-pair-check.pass{background:#eff4ea;color:var(--green);border-color:#6b9784}
+#monitor .rv-ledger{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;padding:8px 12px;margin:6px 0;background:#edf3ee;color:var(--green);font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+#monitor .rv-ledger .text-link{font-size:14px}
+#monitor .rv-ledger-error{color:#8e4426;background:#f9eee2}
 @media(max-width:795px){
   .rv-opinions{grid-template-columns:minmax(0,1fr);gap:12px}
   .rv-opinion{padding:12px}

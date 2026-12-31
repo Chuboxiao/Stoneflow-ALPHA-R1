@@ -12,7 +12,45 @@
     reason:'截至 2020 年 3 月，大盘当月跌了 13.18%，近半年波动升到此前两年的 1.60 倍。先把市场权重从 10% 减半，检验能否降低风险。',
     challenge:'若市场底仓原本能分散主动风险，降仓可能让月末回撤加深。不能仅凭夏普提高就接受方案。'
   };
-  function mount(root,{data,portable,esc,api,saveFile,record,date,onDate,report,viaStory,example}){
+  function presenter(getLink=()=>null){
+    const localOrigin='http://127.0.0.1:8766';
+    const hosted=location.origin==='https://stoneflow-alpha.pkucoecourse.chatgpt.site';
+    const mounted=location.origin===localOrigin;
+    const vendors={qwen:['千问','qwen4-max'],deepseek:['DeepSeek','deepseek-flash'],openai:['OpenAI','gpt-6.3-astra']};
+    const liveLabel=id=>vendors[id][1]+(id==='openai'?' · low':'');
+    async function bridge(body){
+      if(!mounted&&!hosted)throw Error('请使用启动文件打开的本机网页。');
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),body?105000:5000);
+      try{
+        const response=await fetch(localOrigin+'/api/presenter',{
+          method:body?'POST':'GET',headers:{'X-Stoneflow':'review-1',...(body?{'Content-Type':'application/json'}:{})},
+          mode:'cors',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+          body:body?JSON.stringify(body):undefined,signal:controller.signal
+        });
+        const result=await response.json();
+        if(!response.ok){
+          const link=getLink();
+          if(link&&body&&Number.isInteger(result.usage?.used)&&result.usage.used>=0&&result.usage.max===link.usage.max)
+            link.usage=result.usage;
+          throw Error(String(result.error||'本机服务未接受请求。').slice(0,200));
+        }
+        return result;
+      }catch(e){
+        if(!(e instanceof TypeError)&&e.name!=='AbortError'&&!(e instanceof SyntaxError))throw e;
+        throw Error(body?'连接中断，本次可能已发送。请先核对平台用量，不会自动重试。':
+          '未连上本机。请确认已启动服务并允许访问本地网络，或直接使用启动文件打开的本机网页。');
+      }finally{clearTimeout(timer);}
+    }
+    async function options(){
+      const r=await bridge();
+      if(!Array.isArray(r.providers)||!r.providers.every(p=>p&&Object.hasOwn(vendors,p.id)&&p.model===vendors[p.id][1])||
+        !Number.isInteger(r.usage?.used)||!Number.isInteger(r.usage?.max)||typeof r.ticket!=='string')
+        throw Error('本机服务版本不匹配。请在原汇报终端按 Control+C，重新打开「启动穿石AI汇报.command」。');
+      return r;
+    }
+    return {options,bridge,vendors,mounted,hosted,liveLabel};
+  }
+  function mount(root,{data,portable,esc,api,saveFile,record,date,onDate,report,viaStory,example,onArchive,openRecord}){
     const $=s=>root.querySelector(s);
     const original=E.fromReview(data);
     const opts=(choices,id)=>choices.map(([v,label])=>'<option value="'+esc(v)+'" '+(String(v)===String(id)?'selected':'')+'>'+esc(label)+'</option>').join('');
@@ -22,16 +60,12 @@
     const packet=()=>E.packet(audit(),log());
     const atEnd=()=>asof===rows.at(-1)[0];
     const controlWeight=()=>{const a=audit();return !a.triggered&&a.ratio!==null&&a.fast<a.slow?15:5;};
-    const prefix=()=>rows===original?'R1 月账 · c9f7071':'自备月账 · 仅本次会话';
+    const prefix=()=>rows===original?'R1 月账 · '+String(data.meta.commit).slice(0,7):'自备月账 · 仅本次会话';
     const canSample=()=>asof===demoMonth&&rows===original&&trials.length===0;
     const sourceTitle=()=>canSample()?'Codex 示例':'规则提案';
     const act=(id,label,style='button',disabled=false)=>'<button class="'+style+'" data-act="'+id+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
     const chip=(v,label,on)=>'<button class="chip" data-act="'+v+'" aria-pressed="'+on+'">'+label+'</button>';
-    const localOrigin='http://127.0.0.1:8766';
-    const hosted=location.origin==='https://stoneflow-alpha.pkucoecourse.chatgpt.site';
-    const mounted=location.origin===localOrigin;
-    const vendors={qwen:['千问','qwen4-max'],deepseek:['DeepSeek','deepseek-flash'],openai:['OpenAI','gpt-6.3-astra']};
-    const liveLabel=id=>vendors[id][1]+(id==='openai'?' · low':'');
+    const {options,bridge,vendors,mounted,hosted,liveLabel}=presenter(()=>link);
     let liveOpen=example==='live',link=null,vendor='qwen',liveNotice='',control=false;
     const pairIds=E.reviewers;
     let pair=null;
@@ -99,10 +133,34 @@
         (hosted||mounted?act('live-link',link?'重新连接':'连接本机',link?'text-link':'button solid',pending):'')+
         '<small>已收到 '+pairCount()+' / 2</small>')+'</div></div></div>';
     }
+    // Archive explicit runs only. The ledger recomputes from its own R1 book.
+    // An imported CSV might have the same dates but different returns.
+    function archiveTrial(t){
+      if(!onArchive||rows!==original||t.w===10||t.archiveId)return;
+      const describe=p=>p.reason+'\n反例与验收　'+p.challenge;
+      try{
+        const hypothesis=t.ids?t.ids.map(k=>vendors[k][0]+'　'+describe(pair.answers[k].proposal)).join('\n'):describe(t.idea);
+        const result=onArchive({month:asof,params:{weight:t.w,cash:0,drop:'none',policy:'full'},
+          source:'单参数 · '+t.source,hypothesis});
+        if(!result?.id)throw Error('没有收到实验编号。');
+        t.archiveId=result.id;
+      }catch(error){
+        t.archiveError=error?.message||'请检查实验台账。';
+      }
+    }
+    function archiveStatus(t){
+      if(!onArchive)return '';
+      if(rows!==original)return '<div class="rv-ledger">自备月账仅用于本次实验，未写入 R1 台账。</div>';
+      if(t.archiveError)return '<div class="rv-ledger rv-ledger-error" role="status">'+t.w+'% 方案未归档 · '+esc(t.archiveError)+'</div>';
+      if(!t.archiveId)return '';
+      return '<div class="rv-ledger" role="status"><span>'+t.w+'% 方案已归档 · '+esc(t.archiveId)+'</span>'+
+        (openRecord?act('ledger:'+trials.indexOf(t),'查看实验记录 →','text-link'):'')+'</div>';
+    }
     function runPair(){
       if(!pairReady()||pair.ran)return;
       const review=E.pairReview(rows,asof,pair.answers);
       trials=review.trials.map(t=>({...t,source:t.ids.map(k=>vendors[k][0]+' · '+originText(pair.answers[k].origin)).join(' / ')}));
+      trials.forEach(archiveTrial);
       selected=trials.length-1;pair.ran=true;go(2);
     }
     function pairResults(){
@@ -121,6 +179,7 @@
         row('年化超额夏普',x=>n(x.m.sharpe))+row('20 bp 净收益',x=>pct(x.c.ret))+'</tbody></table>'+
         trials.map(t=>'<div class="rv-pair-check '+(t.result.passed?'pass':'')+'"><b>'+t.w+'%　'+(t.result.passed?'通过初筛':'未过初筛')+'</b><span>'+
           (t.result.passed?'四项标准均通过，仍需检验后续表现。':'未满足　'+t.result.checks.filter(c=>!c[1]).map(c=>c[0]).join('、'))+'</span></div>').join('')+
+        (rows===original?trials:trials.slice(0,1)).map(archiveStatus).join('')+
         '<p class="rv-info">主情景按单边 10 bp 复算。若模型维持 10%，结果即 V10。未过初筛的候选只供回看。</p>'+note+
         '<div class="rv-end"><span>'+(atEnd()?'月账截至 '+asof+'。冻结后等待新的完整数据。':'由研究员决定。冻结后才查看后续六个月，原组合不变。')+'</span><div class="rv-actions">'+choose+'</div></div>'+
         '<details class="rv-pair-notes"><summary>查看两方依据与反例</summary>'+pairOpinions(true)+'</details></div>';
@@ -155,35 +214,6 @@
         (ready&&!exhausted?act('live-ask',pending?'等待本机确认或返回…':'请求本机确认 · '+vendors[vendor][0],'button solid',pending):
         hosted||mounted?act('live-link',pending?'正在连接…':link?'重新连接':'连接本机','button solid',pending):'')+'</div></div></div>';
     }
-    async function bridge(body){
-      if(!mounted&&!hosted)throw Error('请使用启动文件打开的本机网页。');
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),body?105000:5000);
-      try{
-        const response=await fetch(localOrigin+'/api/presenter',{
-          method:body?'POST':'GET',headers:{'X-Stoneflow':'review-1',...(body?{'Content-Type':'application/json'}:{})},
-          mode:'cors',cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
-          body:body?JSON.stringify(body):undefined,signal:controller.signal
-        });
-        const result=await response.json();
-        if(!response.ok){
-          if(link&&body&&Number.isInteger(result.usage?.used)&&result.usage.used>=0&&result.usage.max===link.usage.max)
-            link.usage=result.usage;
-          throw Error(String(result.error||'本机服务未接受请求。').slice(0,200));
-        }
-        return result;
-      }catch(e){
-        if(!(e instanceof TypeError)&&e.name!=='AbortError'&&!(e instanceof SyntaxError))throw e;
-        throw Error(body?'连接中断，本次可能已发送。请先核对平台用量，不会自动重试。':
-          '未连上本机。请确认已启动服务并允许访问本地网络，或直接使用启动文件打开的本机网页。');
-      }finally{clearTimeout(timer);}
-    }
-    async function options(){
-      const r=await bridge();
-      if(!Array.isArray(r.providers)||!r.providers.every(p=>p&&Object.hasOwn(vendors,p.id)&&p.model===vendors[p.id][1])||
-        !Number.isInteger(r.usage?.used)||!Number.isInteger(r.usage?.max)||typeof r.ticket!=='string')
-        throw Error('本机服务版本不匹配。请在原汇报终端按 Control+C，重新打开「启动穿石AI汇报.command」。');
-      return r;
-    }
     async function connectLive(ask,chosen=vendor){
       if(pending||locked||trials.length>=3)return;
       if(pair)pair.busy=ask?chosen:null;
@@ -214,7 +244,7 @@
     }
     function guardReset(){
       if(pending)return false;
-      if((trials.length||locked||pairCount()||!pair&&stage===1&&source!=='规则提案'&&source!=='Codex 示例')&&!saved)return window.confirm('当前实验未保存。开始新实验会清空本次候选，是否继续？');
+      if((trials.length||locked||pairCount()||!pair&&stage===1&&source!=='规则提案'&&source!=='Codex 示例')&&!saved)return window.confirm('本轮过程尚未写入研究日志。开始新实验会清空当前候选，已归档的实验仍会保留。是否继续？');
       return true;
     }
     function begin(next,sourceRows=rows){
@@ -349,7 +379,7 @@
       const r=trials[selected].result;
       return '<div class="rv-panel"><div class="rv-flex"><h4>过去 36 个月 <small>单边 10 bp，另测 20 bp</small></h4><div class="rv-chips">'+
         trials.map((t,i)=>chip('trial:'+i,t.w+'%',selected===i)).join('')+'</div></div>'+
-        score(r)+'<div class="rv-conclusion">'+verdict(r,'初筛')+'</div>'+plot(r)+
+        score(r)+'<div class="rv-conclusion">'+verdict(r,'初筛')+'</div>'+archiveStatus(trials[selected])+plot(r)+
         '<div class="rv-end"><span>第 '+(selected+1)+' 轮　·　'+esc(trials[selected].source)+'</span><div class="rv-actions">'+
         (locked?act('step3','查看冻结结果','button solid'):((trials.length<3?act('again','再提一轮')+act('live-next','AI 复核反馈'):'')+(atEnd()&&trials.length<3?act('keep','保留 V10','button solid'):'')+act('freeze',atEnd()?'冻结候选':'冻结当前候选并回看',atEnd()?'button':'button solid')))+'</div></div></div>';
     }
@@ -368,7 +398,7 @@
         !b?'保留基准，等到有六个完整后续月再复核。':!b.passed?'后续窗口未通过，保留 V10。':'两段都通过，仅列入观察，暂不替换 V10。';
       return '<div class="rv-panel"><div class="rv-flex"><h4>已冻结 · 市场仓位 '+r.w+'%</h4><small>截至 '+asof+' 选定　 /　停止本轮搜参</small></div>'+
         (b?'<p class="rv-info">后续六个月　'+b.from+' 至 '+b.to+'　 /　短期年化指标仅作描述</p>'+score(b):'<p class="rv-info">这份月账不足六个后续月，尚未计算后续收益。</p>')+
-        '<div class="rv-conclusion">'+why+'</div>'+(b?plot(b):'')+
+        '<div class="rv-conclusion">'+why+'</div>'+archiveStatus(trials[frozen])+(b?plot(b):'')+
         '<div class="rv-end"><span>这段历史曾参与研发，回看不构成独立盲测。</span>'+act('save','写入研究日志','button solid',!!saved)+'</div></div>';
     }
     function rules(){
@@ -503,6 +533,11 @@
       const action=button.dataset.act;notify('');
       try{
         if(action==='new'){if(guardReset())begin(asof);return;}
+        if(action.startsWith('ledger:')){
+          const entry=trials[Number(action.slice(7))];
+          if(entry?.archiveId)openRecord?.(entry.archiveId);
+          return;
+        }
         if(action==='show-source'||action==='book'){
           probe=action==='book'||!probe;paint();
           if(probe)root.querySelector(action==='book'?'.rv-source':'.rv-source pre')?.scrollIntoView({block:action==='book'?'start':'center'});
@@ -607,6 +642,7 @@
           const p=E.proposal(idea,log());
           if(p.action!=='test')return;
           trials.push({w:p.weight,source,idea:p,result:E.trial(rows,asof,p.weight)});
+          archiveTrial(trials.at(-1));
           selected=trials.length-1;idea=null;saved='';go(2);
         }else if(action==='hold'&&idea.action==='hold'){
           locked=true;frozen=-1;saved='';go(3);
@@ -633,5 +669,5 @@
     }).catch(()=>{allowApi=false;});
     return {guardReset,date:()=>rows===original?asof:null,comparing:()=>!!pair&&!locked,live:()=>liveOpen&&!locked&&stage<2,rolling:()=>rows===original&&showWalk,resize:()=>{}};
   }
-  window.SFMonitor={mount};
+  window.SFMonitor={mount,presenter};
 })();

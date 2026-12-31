@@ -14,7 +14,6 @@ import re
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "report_site"
-REPO = "https://github.com/Chuboxiao/stoneflow-quant"
 INPUTS = {
     "5dr": "results/5dr_review/report.html",
     "breakout": "results/breakout_review/report.html",
@@ -46,7 +45,7 @@ def nav(current: str) -> str:
     )
     return (f'<nav class="site-nav" aria-label="报告导航"><a class="brand" href="alpha.html">'
             f'穿石 <span>STONEFLOW</span></a><div class="nav-links">{links}'
-            f'<a href="http://127.0.0.1:8765/backtest">本机回测 ↗</a><a href="{REPO}">GitHub ↗</a></div></nav>')
+            '<a href="full.html">A 股回测报告</a></div></nav>')
 
 
 def page(title: str, current: str, body: str, extra_css: str = "") -> str:
@@ -82,7 +81,7 @@ def overview() -> str:
     text = text.replace('全股票池策略研究总览', '完整研究报告')
     text = text.replace('## 审核入口', '## 相关入口')
     text = re.sub(r'^- \[拟提交课程评论\].*\n', '', text, flags=re.M)
-    text = re.sub(r'^网页运行后访问.*$', '本页下方包含5DR与突破的报告全文；顶部导航可分别阅读。可编程回测与参数修改见仓库本机运行指南。', text, flags=re.M)
+    text = re.sub(r'^网页运行后访问.*$', '本页下方包含5DR与突破的报告全文；顶部导航可分别阅读。该页仅供查阅 A 股课程实验。', text, flags=re.M)
     targets = {
         'REVIEW_5DR.md': '5dr.html', 'REVIEW_BREAKOUT.md': 'breakout.html',
         'ANALYSIS_STRATEGIES.md': 'analysis.html',
@@ -93,8 +92,12 @@ def overview() -> str:
 
         def link(match):
             label, target = match.groups()
-            target = target.removeprefix(f'{REPO}/blob/main/')
-            target = targets.get(target, f'{REPO}/blob/main/{target}')
+            if target.startswith('../../public/'):
+                target = target.removeprefix('../../public/')
+            elif target in targets:
+                target = targets[target]
+            else:
+                return label
             return f'<a href="{target}">{label}</a>'
 
         value = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', link, value)
@@ -146,7 +149,7 @@ def homepage() -> str:
 <article class="card featured"><div class="n">03</div><h3>完整研究</h3><p>总览、两份报告全文与机制分析，放在一起核对收益、风险和回测精度。</p><div class="metric">同口径 · 可追溯</div><div class="metric-note">账户与成交约束 · 分年检验 · 费用压力测试</div><a href="full.html">阅读完整报告 →</a></article></section>
 <aside class="research-note"><div><div class="eyebrow">Factor observatory</div><h3>信号与交易，分别衡量。</h3></div><div><p>新增因子观测台：5DR及其他因子的IC、分组报价、跨期稳定性、覆盖与换手，连接原始股份账户的净交易表现。评价期、累计与年化收益分别标注。</p><a href="factors.html">进入因子观测台 →</a></div></aside>
 <aside class="research-note"><div><div class="eyebrow">A closer look</div><h3>盈利，不等于普遍有效。</h3></div><div><p>5DR流动性版在2026年前三季度亏损20.71%。按2024资料固定的较高波动组，普通突破全期盈利19.38%、最大回撤31.06%；仅用2025选组、2026重新建账后只获利0.36%、最大回撤30.23%。这些差异是需要解释的证据，也划定了结论的边界。</p><a href="analysis.html">查看收益来源与股票子集研究 →</a></div></aside>
-<p class="reading-note">本页是只读研究报告。可运行的实验室在本机：双击仓库中的Start.command，再访问 http://127.0.0.1:8765/backtest 。评价区间：2025-01-02 至 2026-09-30。报告属于回顾性研究；2024选型是时间隔离，不能称为真实前瞻盲测。网页可直接阅读图表和表格；策略代码、逐笔记录与本机重跑指南见 <a href="https://github.com/Chuboxiao/stoneflow-quant">GitHub 仓库</a>。</p></main>'''
+<p class="reading-note">A 股课程实验 · 2025-01-02 至 2026-09-30。2024 年数据用于选型，后续评价为历史回测。各报告均可离线阅读，与美股 R1 的收益和容量分开计算。</p></main>'''
 
 
 def build() -> dict[str, bytes]:

@@ -28,12 +28,13 @@
     $('crisis').onclick=()=> {dateIndex=dateIndex===data.dates.indexOf('2020-03')?130:data.dates.indexOf('2020-03');paint();};
   }
   for (const source of data.sources) {
-    const link=document.createElement('a');
-    link.href=source.url;
-    link.textContent=source.name+' ↗';
-    link.target='_blank';
-    link.rel='noopener';
-    $('references').append(link);
+    const row=document.createElement('div');
+    const label=document.createElement('span');
+    const path=document.createElement('code');
+    label.textContent=source.name;
+    path.textContent=source.path;
+    row.append(label,path);
+    $('references').append(row);
   }
   function readState(){
     const state = new URLSearchParams(location.hash.slice(1));
@@ -51,6 +52,11 @@
     dateIndex=Math.max(1,(view==='oos'?data.oos.dates:data.dates).indexOf(state.get('month')));
     if(dateIndex===1 && !state.has('month'))dateIndex=Infinity;
     render();
+    if(state.has('sources')){
+      const panel=$('sources');
+      panel.open=true;
+      panel.scrollIntoView({block:'start'});
+    }
   }
   let scrubTimer;
   function saveState(){
@@ -212,7 +218,7 @@
       $('graph-label').textContent='冻结规则后的九个月';
       explain('换一段行情再验证','冻结选股模型和配权规则后，'+account+' 九个月累计收益 <strong>'+pct(p.total)+'</strong>，对照为 '+pct(reference[1].total)+'。费率升至 20 bp 后累计收益为 '+pct(stress.total)+'。',
         '2026 年 2–9 月的分析师数据与股票使用临时映射，尚待正式链接核验。样本较短，年化指标只作参考。',
-        '课件与仓库的策略收益有差异，暂用仓库 c9f7071 的月账。策略在这段历史结束后才定稿。20 bp 仅有汇总。');
+        '以 R1 月账（60d87ed）为准，与课件的收益差异仍待核对。策略在这段历史结束后才定稿。20 bp 仅有汇总。');
     }
     const headings=['方案',oos?'累计收益':'复合年化','年化波动','超额夏普','月末最大回撤',oos?'市场 β':'月均换手'];
     if(cost) headings.push('年化费用');

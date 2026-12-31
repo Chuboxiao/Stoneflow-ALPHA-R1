@@ -1,5 +1,6 @@
 {
-  "repository": "XinghaoCui/ALPHA-STRATEGY",
+  "experiment": "五策略容量实验",
+  "author": "崔兴昊",
   "snapshot_date": "2026-12-14",
   "branch": "ljf",
   "commit": "1983b6f16a4ee0f36861da4595428aab268063ec",

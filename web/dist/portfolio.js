@@ -24,7 +24,7 @@
   const strategies = [
     {name:'核心动量',tag:'价格趋势 · 多信号',question:'过去的强势，会延续吗？',input:'历史动量、日内动量和距 52 周高点等价格信息。',logic:'组合动量信号形成股票分数，再进行多空构建、波动管理与对冲。',risk:'趋势反转、动量拥挤和市场风格切换；内部多个动量信号也可能高度相似。'},
     {name:'IBES6 盈利预期',tag:'分析师预测 · 六个月窗口',question:'盈利预期正在被上调吗？',input:'I/B/E/S 的预测快照、上调与下调数量及覆盖预测数量。',logic:'将预测修正方向指标做六个月滚动平均，再形成多空目标；替换原小盘腿。',risk:'覆盖不均、链接与调整版本、数据实际可得时间，以及预期变化是否已经被价格反映。'},
-    {name:'WQ40 改写版',tag:'量价关系 · 季频持有',question:'价格与成交量的关系透露了什么？',input:'价格高点与成交量的横截面排名及短期关系。',logic:'使用仓库修改后的量价公式形成信号；不是原始 WQ40 公式的直接复现。',risk:'符号选择、股票池排序范围和换手成本；公式不同不代表收益来源独立。'},
+    {name:'WQ40 改写版',tag:'量价关系 · 季频持有',question:'价格与成交量的关系透露了什么？',input:'价格高点与成交量的横截面排名及短期关系。',logic:'使用本实验调整后的量价公式形成信号；不是原始 WQ40 公式的直接复现。',risk:'符号选择、股票池排序范围和换手成本；公式不同不代表收益来源独立。'},
     {name:'净发行',tag:'股本变化 · 季频持有',question:'公司在增发，还是回购？',input:'经过调整的股份数量变化，描述净股权发行行为。',logic:'将股本变化转化为选股信号，以较慢的持有频率形成子组合。',risk:'公司行为口径、融资动机差异，以及与规模或价值风格的共同暴露。'},
     {name:'OLS ＋ IPCA',tag:'收益估计 · 风险结构',question:'把收益判断放进共同风险里，会怎样？',input:'多个股票特征；当前主方案沿用旧 K9 分支。',logic:'OLS / Fama–MacBeth 提供收益估计，IPCA 描述协方差结构，再由组合优化形成持仓。',risk:'估计误差、训练窗和模型选择偏差；新 IPCA 重建未取代这条历史分支。'},
   ];
@@ -112,8 +112,9 @@
   function ci(title,row) {const lo=-0.55,hi=0.65,pos=v=>(v-lo)/(hi-lo)*100;return `<article><h4>${esc(title)}</h4><strong>${row.d_sharpe>=0?'+':''}${num(row.d_sharpe,3)}</strong><span class="muted">　夏普差值</span><div class="ci-track" role="img" aria-label="夏普差置信区间 ${num(row.d_sharpe_ci_lo,3)} 到 ${num(row.d_sharpe_ci_hi,3)}，跨过零"><span class="ci-range" style="left:${pos(row.d_sharpe_ci_lo)}%;width:${pos(row.d_sharpe_ci_hi)-pos(row.d_sharpe_ci_lo)}%"></span><span class="ci-zero" style="left:${pos(0)}%"></span><span class="ci-point" style="left:${pos(row.d_sharpe)}%"></span></div><p>区间 [${num(row.d_sharpe_ci_lo,3)}, ${num(row.d_sharpe_ci_hi,3)}] · 跨过零</p></article>`;}
   $('#confidence').innerHTML=ci('V10 相对 V0',data.blend_bootstrap.find(r=>r.w_mkt===0.1))+ci('IBES6 替换相对移除小盘腿',data.adoption_ci.find(r=>r.comparison==='ibes6_vs_four_leg'));
   $('#fallback-note').textContent=`借券费率是估计值，${data.meta.fallback_months}/${data.meta.months} 个月存在借券市值档回退标记；费用、可借量与容量仍需进一步验证。`;
-  $('#source-meta').innerHTML=`结果快照：${esc(data.meta.snapshot_date)} · 上游版本 <a href="https://github.com/${esc(data.meta.repository)}/commit/${esc(data.meta.commit)}" target="_blank" rel="noopener">${esc(data.meta.commit.slice(0,7))}</a> · <a href="${esc(data.meta.presentation_url)}" target="_blank" rel="noopener">上游汇报说明</a>。`;
-  $('#source-links').innerHTML=data.sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></li>`).join('');
+  $('#source-meta').textContent='结果快照 '+data.meta.snapshot_date+' · 数据版本 '+data.meta.commit.slice(0,7)+' · 说明见 '+data.meta.notes;
+  $('#source-links').innerHTML=data.sources.map(s=>`<li><code>${esc(s.path)}</code> · SHA-256 ${esc(s.sha256.slice(0,12))}…</li>`).join('');
+  if(location.hash==='#sources')$('#sources').open=true;
   const chapters=$$('.chapter');
   function updateChapter(index,scroll=false) {
     chapterIndex=Math.max(0,Math.min(chapters.length-1,index));

@@ -128,3 +128,5 @@ textarea{font:14px/1.55 ui-monospace,monospace;resize:vertical}
   .chart-head{gap:4px}#custom{padding:16px}#custom .row{flex-wrap:wrap}
 }
 @media print{body{background:white}.container{width:100%}header,.quick,.tabs button[aria-pressed=false],#reset,.foot,#custom{display:none!important}.main-grid{grid-template-columns:220px 1fr}aside,.result{padding:10px}#evidence{margin:0}details{break-inside:avoid}}
+
+#sources{overflow-wrap:anywhere}

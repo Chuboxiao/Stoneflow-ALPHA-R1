@@ -74,3 +74,5 @@
   .presenting .limits p {margin:0;line-height:1.55}
 }
 @media print{body{background:white;font-size:12px}.topbar,.rail,.presentation-controls,.speaker-notes,.data-details,.chart-controls,.text-link,.closing .button{display:none!important}.shell{display:block;padding:0!important}.chapter,.presenting .chapter{display:block!important;break-before:page;min-height:0;padding:18px 12px!important;border:0}.chapter:first-child{break-before:auto}h1{font-size:38px!important}h2{font-size:28px!important}.metrics{margin:20px 0}.metric strong{font-size:28px}.panel,.control-panel,.detail-panel{break-inside:avoid}.sources{font-size:10px}.chart{min-height:0}.three-points{grid-template-columns:repeat(3,1fr)}.two-panels{grid-template-columns:1fr 1fr}.composition{display:block}.hero-grid{grid-template-columns:1.5fr 1fr}}
+
+#sources{overflow-wrap:anywhere;scroll-margin-top:96px}

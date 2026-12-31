@@ -1,7 +1,6 @@
-"""Reconcile the R1 review with a pinned Git tree. No stock data or model training.
+"""Verify the bundled monthly snapshot. Rebuilding requires nine additional research tables.
 
-Use --rebuild for a deliberate offline rebuild, or no flags to test the checked-in
-snapshot alone. The website calls load_review() without needing the other repo.
+No Git, network, licensed data or model training required.
 """
 from __future__ import annotations
 
@@ -12,12 +11,15 @@ import json
 import math
 from pathlib import Path
 import statistics
-import subprocess
+from hashlib import sha256
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / 'strategy/r1_source'
 SNAPSHOT = ROOT / 'results/r1_review/review.json'
-REPOSITORY = 'XinghaoCui/ALPHA-STRATEGY'
-COMMIT = 'c9f7071aafc687b2a999a59191d8dfdac53366a2'
+PROJECT = 'Stoneflow-ALPHA-R1'
+# Distribution profile is explicit: a damaged course copy must never silently downgrade.
+WITH_RESEARCH_FILES = False
+COMMIT = '60d87edb2b89da8dd29fafb392a6cb873addf0d4'
 BASELINE = 'four_iv_k6_r1'
 ACCOUNT = 'results/k6_repair_20261216/release/'
 EVIDENCE = 'results/r1_evidence_20261217/exhibits/'
@@ -25,25 +27,39 @@ OOS = 'results/oos_2026_20261221/release/'
 OOS_SAMPLE = 'provisional_oos_2026_01_09'
 WEIGHT_COLUMNS = {'core': 'core_weight', 'ibes': 'weight_ibes',
                   'issuance': 'weight_neissQ', 'ipca': 'weight_ipca'}
-# Upstream identifiers encode RETAINED sleeves as bits 1, 2, 4 and 8.
+# The experiment identifiers encode RETAINED sleeves as bits 1, 2, 4 and 8.
 RETAINED = {'core': '14', 'ibes': '13', 'issuance': '11', 'ipca': '07'}
 MODES = {10: 'fixed', 20: 'stress'}
 BENCHMARKS = {'cash': 'RF', 'market': 'Market', 'passive': 'Passive10'}
 PERIODS = [f'{y}-{m:02}' for y in range(2015, 2026) for m in range(1, 13)][:-1]
 FUTURE = ['2025-12'] + [f'2026-{m:02}' for m in range(1, 10)]
 REFERENCES = {
-    '策略定义与限制': 'R1_CODE.md',
+    '策略实现与复算范围': 'strategy/README.md',
     '正式月账 · 10 bp': ACCOUNT + 'current_monthly.csv',
     '压力月账 · 20 bp': ACCOUNT + 'stress_monthly.csv',
-    '删减实验与风险归因': 'results/r1_evidence_20261217/README.md',
+    '删减实验与风险归因': 'results/r1_review/README.md',
     '历史净值': EVIDENCE + 'wealth.csv',
     '历史指标与费用': EVIDENCE + 'metrics.csv',
     '夏普差值区间': EVIDENCE + 'overview.csv',
     '风险贡献': EVIDENCE + 'risk.csv',
-    '2026 样本外回放说明': 'results/oos_2026_20261221/REPORT.md',
+    '2026 年回放脚本': 'results/oos_2026_20261221/oos_r1.py',
+    '2026 年回放核验脚本': 'results/oos_2026_20261221/verify_oos.py',
     '2026 回放净值': OOS + 'wealth.csv',
     '2026 回放指标': OOS + 'summary.csv',
     '2026 V0 流动性情景': OOS + 'capacity.csv',
+}
+
+
+INPUT_HASHES = {
+    'results/k6_repair_20261216/release/current_monthly.csv': 'e17e92a77e5264f972e74d7b4263e773dad46cb331bec91894ea40f42bad98e0',
+    'results/k6_repair_20261216/release/stress_monthly.csv': '461d9dc2f89eaf26840ba8d112f82f83fa0a284d5f9936a17940dddaccdfea0e',
+    'results/oos_2026_20261221/release/capacity.csv': '9f2a92bd268888e560f4f11e134a02478387aac42fbe6963e1d5ff0dca04bbb0',
+    'results/oos_2026_20261221/release/summary.csv': 'ed2584f0dbde5ec227f49d5b4b8820ed2839c4e7af46c42188c32d5ef5eba6c8',
+    'results/oos_2026_20261221/release/wealth.csv': 'cab0fcdde3eae0a5810a77e5c5b0eb43ac41e00e68cb3f8aa395996ee8dd87ea',
+    'results/r1_evidence_20261217/exhibits/metrics.csv': '22fb52d7e1213415392f9e41fc413f99c26e407b6c5105f83f6f8b0287e49ece',
+    'results/r1_evidence_20261217/exhibits/overview.csv': '480eba0279009b234fc9ed3eed3f0f8dc90e758c9c1dcc9b69361ef5b6edfeae',
+    'results/r1_evidence_20261217/exhibits/risk.csv': '695d64913baf3af4c2dd74e79dcc0d9cd84dce6b9018ee3f5fa045ce86d2d5fe',
+    'results/r1_evidence_20261217/exhibits/wealth.csv': '2bd738e510d234a65d0199364d9add9b22b4bf0d8ed0e688372c8fe5e368c534',
 }
 
 
@@ -61,7 +77,9 @@ def match(a, b, field):
 
 
 def read_rows(repo, path):
-    raw = subprocess.check_output(['git', '-C', str(repo), 'show', f'{COMMIT}:{path}'])
+    raw = (repo / path).read_bytes()
+    require(sha256(raw.replace(b"\r\n", b"\n")).hexdigest() == INPUT_HASHES[path],
+            f"汇总表与作业版本不符 · {path}")
     return list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))))
 
 
@@ -111,7 +129,7 @@ def scenarios():
             yield policy + mask, leg, policy
 
 
-def snapshot(repo):
+def snapshot(repo=SOURCE):
     wealth = read_rows(repo, EVIDENCE + 'wealth.csv')
     require([r['month'] for r in wealth] == PERIODS, 'Historical months')
     metrics = keyed(read_rows(repo, EVIDENCE + 'metrics.csv'), 'mode', 'portfolio', 'spec')
@@ -157,11 +175,21 @@ def snapshot(repo):
 
     shares = {a.upper(): {k: float(risk['fixed', a, 'neissQ' if k == 'issuance' else k]['var_share'])
                           for k in (*WEIGHT_COLUMNS, 'market')} for a in ('v0', 'v10')}
-    meta = dict(repository=REPOSITORY, commit=COMMIT, baseline=BASELINE, months=len(weights),
+    meta = dict(project=PROJECT, inputs="tables" if WITH_RESEARCH_FILES else "snapshot",
+                commit=COMMIT, baseline=BASELINE, months=len(weights),
                 start=PERIODS[1], end=PERIODS[-1], verified=True,
-                verification='复算上游已发布的月度净值和汇总指标。未重跑逐股回测。')
-    sources = [dict(name=label, url=f'https://github.com/{REPOSITORY}/blob/{COMMIT}/{path}')
+                verification='依据本项目汇总表复算月度净值和绩效指标。未重跑逐股回测。')
+    sources = [dict(name=label, path=path if path.endswith('.md') else 'strategy/r1_source/' + path)
                for label, path in REFERENCES.items()]
+    if not WITH_RESEARCH_FILES:
+        sources = [
+            dict(name="策略复现指南", path="strategy/README.md"),
+            dict(name="组合复算", path="strategy/reproduce.py"),
+            dict(name="净额下单示例", path="strategy/netting_example.py"),
+            dict(name="数据口径", path="results/r1_review/README.md"),
+            dict(name="月度组合与删减实验", path="results/r1_review/review.json"),
+            dict(name="容量与交易情景", path="results/r1_review/exhibits.json"),
+        ]
     review = dict(meta=meta, dates=PERIODS.copy(), plans=plans, benchmarks=benchmarks, weights=weights,
                   risk=shares, oos=out_of_sample(repo), sources=sources)
     validate(review)
@@ -196,13 +224,31 @@ def out_of_sample(repo):
                 provisional=True, note='2026 年 2–9 月使用临时 I/B/E/S 证券匹配，九个月仅供短期回放。')
 
 
+def check_capacity(rows):
+    # Nine-month V0 replay only. This is not the five-day execution experiment.
+    require([r['aum'] for r in rows] == [1e6, 1e7, 1e8, 1e9], 'V0 AUM scenarios')
+    first = rows[0]
+    for row in rows:
+        aum = row['aum']
+        require(row['orders'] == first['orders'] > 0, 'V0 order count')
+        for field in ('gross_notional', 'missing_adv_notional', 'participation_median',
+                      'participation_p90', 'participation_p99', 'participation_max',
+                      'weighted_participation_p90'):
+            match(row[field], first[field] * (aum / first['aum']), 'V0 linear ADV ' + field)
+        for part, limit in [('weighted_participation_p90', 'conditional_aum_5pct_p90'),
+                            ('participation_max', 'worst_order_aum_5pct')]:
+            require(math.isfinite(row[part]) and row[part] > 0, 'Invalid V0 participation')
+            match(row[limit], .05 * aum / row[part], 'V0 ' + limit)
+
+
 def validate(data):
     meta = data['meta']
+    require(meta.get('inputs') == ('tables' if WITH_RESEARCH_FILES else 'snapshot'), 'R1 input profile')
     require(meta['commit'] == COMMIT and meta['baseline'] == BASELINE and
             meta['months'] == 130 and meta['verified'] is True and
             (meta['start'], meta['end']) == (PERIODS[1], PERIODS[-1]), 'Wrong snapshot')
     require(data['oos']['provisional'] is True, 'OOS link caveat required')
-    require([r['aum'] for r in data['oos']['capacity']] == [1e6, 1e7, 1e8, 1e9], 'V0 AUM scenarios')
+    check_capacity(data['oos']['capacity'])
     require([r['month'] for r in data['weights']] == PERIODS[1:], 'Budget dates')
     for row in data['weights']:
         values = [row[k] for k in WEIGHT_COLUMNS]
@@ -260,15 +306,49 @@ def load_review(path=SNAPSHOT):
     return review
 
 
+def same_snapshot(saved, rebuilt):
+    """Only floating-point roundoff may vary across Python versions."""
+    if type(saved) is not type(rebuilt):
+        return False
+    if isinstance(rebuilt, dict):
+        return saved.keys() == rebuilt.keys() and all(
+            same_snapshot(saved[k], v) for k, v in rebuilt.items())
+    if isinstance(rebuilt, list):
+        return len(saved) == len(rebuilt) and all(
+            same_snapshot(a, b) for a, b in zip(saved, rebuilt))
+    if isinstance(rebuilt, float):
+        return math.isclose(saved, rebuilt, rel_tol=0, abs_tol=1e-12)
+    return saved == rebuilt
+
+
+def rebuild_snapshot(repo, path=SNAPSHOT):
+    """Always check the input CSVs. Keep a matching snapshot byte-for-byte."""
+    payload = snapshot(repo)
+    try:
+        saved = json.loads(path.read_text(encoding='utf-8'))
+        if same_snapshot(saved, payload):
+            validate(saved)
+            return False
+    except (FileNotFoundError, ValueError):
+        # A missing, unreadable JSON or invalid snapshot can be rebuilt from the CSVs.
+        pass
+    body = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(',', ':')) + '\n'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(body.encode('utf-8'))
+    return True
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--rebuild', action='store_true', help='Read the pinned Git tree and regenerate review.json')
-    parser.add_argument('--repo', type=Path, default=ROOT.parent / 'ALPHA-STRATEGY')
+    parser.add_argument('--rebuild', action='store_true', help='Read the bundled CSV files and regenerate review.json')
+    parser.add_argument('--source-dir', '--repo', dest='repo', type=Path, default=SOURCE,
+                        help='本地策略目录，默认为 strategy/r1_source')
     options = parser.parse_args()
     if options.rebuild:
-        payload = snapshot(options.repo)
-        body = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(',', ':')) + '\n'
-        SNAPSHOT.parent.mkdir(exist_ok=True)
-        SNAPSHOT.write_text(body, encoding='utf-8')
+        try:
+            updated = rebuild_snapshot(options.repo)
+        except (OSError, ValueError) as err:
+            parser.exit(1, f"重建失败，请检查本地策略汇总表和快照路径。{err}\n")
+        print('已从九张汇总表重建快照。' if updated else '九张汇总表复算一致，保留现有快照。')
     report = load_review()
     print(f"Verified {report['meta']['baseline']}: 36 historical paths, 4 OOS summaries and 2 OOS paths.")

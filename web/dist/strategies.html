@@ -26,18 +26,39 @@
         <button id="quick-entry" class="button solid">记一笔</button>
       </div>
     </div>
+    <div class="r1-bar"><button id="r1-select" aria-label="切换策略项目" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 19V5M3 19h18M6 14l5-5 4 3 6-7"/></svg>ALPHA R1 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
     <div class="tabs" role="tablist" aria-label="项目内容">
       <button role="tab" data-tab="overview" aria-selected="true">研究概览</button>
-      <button role="tab" data-tab="evolve" aria-selected="false">策略进化</button>
+      <button role="tab" data-tab="watch" aria-selected="false">运行监控</button>
+      <button role="tab" data-tab="tune" aria-selected="false">策略调优</button>
+      <button role="tab" data-tab="archive" aria-selected="false">实验台账</button>
+      <button role="tab" data-tab="memory" aria-selected="false">研究记忆</button>
+      <button role="tab" data-tab="review" aria-selected="false">决策队列<em id="care-count" hidden></em></button>
+      <button role="tab" data-tab="evolve" aria-selected="false">单参数实验</button>
       <button role="tab" data-tab="context" aria-selected="false">策略说明</button>
       <button role="tab" data-tab="journal" aria-selected="false">研究日志</button>
       <button role="tab" data-tab="versions" aria-selected="false">版本对照</button>
-      <button role="tab" data-tab="results" aria-selected="false">实验与报告</button>
+      <button role="tab" data-tab="results" aria-selected="false">资料与报告</button>
     </div>
+    <div id="r1-tools">
+      <details id="extra-tools"><summary>研究工具</summary><div>
+        <button data-switch="evolve">单参数实验</button>
+        <button data-switch="context">策略说明</button>
+        <button data-switch="versions">版本对照</button>
+        <button data-switch="results">资料与报告</button>
+        <button id="care-help">工作台使用指引</button>
+      </div></details><button id="r1-brief">交接简报</button><button id="r1-note">＋ 记一笔</button></div></div>
     <p id="workspace-status" class="statusline" role="status" aria-live="polite"></p>
     <section id="pane-overview" role="tabpanel">
       <div id="dash"></div>
     </section>
+    <section id="pane-care" role="tabpanel" hidden><div id="r1-care"></div></section>
+    <template id="care-shell">
+      <style><!-- CARE CSS --></style>
+      <div id="main"></div><div id="foot"></div>
+      <dialog id="drawer" aria-labelledby="modal-heading"></dialog><div id="toast" role="status" aria-live="polite"></div>
+    </template>
+    <section id="pane-tune" role="tabpanel" hidden><div id="sf-tuner"></div></section>
     <section id="pane-evolve" role="tabpanel" hidden>
       <div id="monitor"></div>
     </section>
@@ -70,7 +91,8 @@
       <div id="compare-versions"></div><div id="version-list" class="version-list"></div>
     </section>
     <section id="pane-results" role="tabpanel" hidden>
-      <div class="section-heading"><div><h3>实验与报告</h3><p class="muted">关联证据，保留原始口径和登记时的修订号。</p></div><button id="attach-result" class="button solid">关联已有结果</button></div>
+      <div class="section-heading"><div><h3>资料与报告</h3><p class="muted">内置策略报告与手动关联的资料在这里查阅。</p></div><button id="attach-result" class="button solid">关联已有结果</button></div>
+      <div id="report-bridge"></div>
       <div id="result-list" class="result-list"></div>
       <div id="course-ledger"></div>
     </section>

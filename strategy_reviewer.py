@@ -33,6 +33,28 @@ SCHEMA = {
     'required':['action','weight','reason','challenge']
 }
 
+ALLOCATION_MODE = 'allocation-v2'
+SLEEVES = ('core', 'ibes', 'issuance', 'ipca')
+PERCENTAGES = (0, 5, 10, 15, 20)
+GAP_KEYS = ('returnGap', 'riskGap', 'drawdownGap', 'costGap')
+ALLOCATION_GUIDE = """你是穿石实验室的量化研究复核助手。只提出一个供历史对照回测的假设，不替人决策，不给实盘交易指令。即使没有预警也做月末定期复核。证据有限，只使用截至检查月 month 的摘要，不引入外部行情、新闻或之后的数据，不把历史改善当成未来保证。
+基准 V10 每月配置 10% 美股大盘、90% 主动组合 V0。marketReturn 是当月大盘收益，vol6 是近半年年化波动，vol24 是此前两年年化波动，currentDrawdown 是 V10 距近 36 个月净值高点的回撤，excess12 是近一年相对现金的累计收益差。
+variants 依次从 V0 移除核心动量 core、盈利预期修正 ibes、净股权发行 issuance、OLS+IPCA6 ipca 中的一项，按逆波动率重分配，保持大盘 10%、额外现金 0%。各项为过去 36 个月候选减基准的差值，均为小数。returnGap 是单边 10 bp 的累计净收益差，riskGap 是年化波动率差，drawdownGap 为正表示最大回撤减轻，costGap 是单边 20 bp 的累计净收益差。不可将这些结果套用于其他配置。筛选标准固定，波动和最大回撤不恶化，两个成本下累计收益落后均不超 1 个百分点。
+严格只返回 JSON 对象，包含 action、weight、cash、drop、policy、reason、challenge 七个字段。weight 是大盘占总资金的百分数，cash 是单独预留的额外现金百分数，两者都只能为整数 0、5、10、15、20。其余给所选 V0。drop 取 none 时 policy 必为 full。drop 取 core、ibes、issuance 或 ipca 时，policy 只能为 cash（删去的预算另留现金）或 iv（逆波动率重分配）。
+证据不足时 action 为 hold，保持基准 weight 10、cash 0、drop none、policy full。action 为 test 时必须与基准不同，优先只调整一个变量。reason 用数字解释判断及证据局限，challenge 给出可推翻该判断的检验条件。均为简短中文，各 100 字以内，不使用 Markdown。"""
+ALLOCATION_SCHEMA = {
+    'type': 'object', 'additionalProperties': False,
+    'properties': {
+        'action': {'type': 'string', 'enum': ['hold', 'test']},
+        'weight': {'type': 'integer', 'enum': list(PERCENTAGES)},
+        'cash': {'type': 'integer', 'enum': list(PERCENTAGES)},
+        'drop': {'type': 'string', 'enum': ['none', *SLEEVES]},
+        'policy': {'type': 'string', 'enum': ['full', 'iv', 'cash']},
+        'reason': {'type': 'string'}, 'challenge': {'type': 'string'},
+    },
+    'required': ['action', 'weight', 'cash', 'drop', 'policy', 'reason', 'challenge'],
+}
+
 
 def settings():
     # Setting a model is the local operator's explicit opt-in to the connector.
@@ -46,7 +68,13 @@ def settings():
 def validate_packet(raw):
     keys={'month','marketReturn','vol6','vol24','currentDrawdown','excess12','prior'}
     errors='复核请求仅接受指定月份和有限的数值指标。'
-    if not isinstance(raw,dict) or set(raw)!=keys or not re.fullmatch(r'(19|20|21)\d\d-(0[1-9]|1[0-2])',str(raw['month'])):
+    if not isinstance(raw,dict):
+        raise ValueError(errors)
+    allocation=raw.get('mode')==ALLOCATION_MODE
+    if allocation:
+        keys.update(('mode','variants'))
+    if (set(raw)!=keys or not isinstance(raw['month'],str)
+            or not re.fullmatch(r'(19|20|21)[0-9]{2}-(0[1-9]|1[0-2])',raw['month'])):
         raise ValueError(errors)
 
     def numeric(k,v,lo,hi):
@@ -62,16 +90,30 @@ def validate_packet(raw):
     if not isinstance(prior,list) or len(prior)>2:
         raise ValueError('每项实验最多复核三个候选。')
     clean['prior']=[]
+
+    def gaps(item):
+        return {k:numeric(k,item[k],-1e11,1e11) for k in GAP_KEYS}
+
+    if allocation:
+        variants=raw['variants']
+        if prior or not isinstance(variants,list) or len(variants)!=len(SLEEVES):
+            raise ValueError(errors)
+        clean.update(mode=ALLOCATION_MODE,variants=[])
+        for drop,item in zip(SLEEVES,variants):
+            if not isinstance(item,dict) or set(item)!={'drop',*GAP_KEYS} or item['drop']!=drop:
+                raise ValueError(errors)
+            clean['variants'].append({'drop':drop,**gaps(item)})
+        return clean
+
     used=set()
     for item in prior:
-        cols=['returnGap','riskGap','drawdownGap','costGap']
-        if not isinstance(item,dict) or set(item)!={'weight',*cols}:
+        if not isinstance(item,dict) or set(item)!={'weight',*GAP_KEYS}:
             raise ValueError(errors)
         w=item['weight']
         if type(w) is not int or w not in WEIGHTS or w in used:
             raise ValueError(errors)
         used.add(w)
-        clean['prior'].append({'weight':w,**{k:numeric(k,item[k],-1e11,1e11) for k in cols}})
+        clean['prior'].append({'weight':w,**gaps(item)})
     return clean
 
 
@@ -92,12 +134,30 @@ def validate_response(result,packet):
 
 def validate_decision(obj,packet):
     message='模型未给出有效提案。可以按原规则继续验证。'
-    if not isinstance(obj,dict) or set(obj)!=set(SCHEMA['required']):
+    allocation=packet.get('mode')==ALLOCATION_MODE
+    schema=ALLOCATION_SCHEMA if allocation else SCHEMA
+    if not isinstance(obj,dict) or set(obj)!=set(schema['required']):
         raise ValueError(message)
+    obj=obj.copy()
     for k in ['reason','challenge']:
-        if not isinstance(obj[k],str) or not obj[k].strip() or len(obj[k])>450:
+        if not isinstance(obj[k],str) or not obj[k].strip():
+            raise ValueError(message)
+        if allocation:
+            obj[k]=obj[k].strip()
+        if len(obj[k])>450 or re.search(r'[\ud800-\udfff]',obj[k]):
             raise ValueError(message)
     weight=obj['weight']
+    if allocation:
+        if any(type(obj[k]) is not int or obj[k] not in PERCENTAGES for k in ('weight','cash')):
+            raise ValueError(message)
+        drop,policy=obj['drop'],obj['policy']
+        if not ((drop=='none' and policy=='full') or
+                (drop in SLEEVES and policy in ('cash','iv'))):
+            raise ValueError(message)
+        baseline=weight==10 and obj['cash']==0 and drop=='none'
+        if obj['action']!=('hold' if baseline else 'test'):
+            raise ValueError(message)
+        return obj
     options=set(WEIGHTS)-{t['weight'] for t in packet['prior']}
     if type(weight) is not int or not ((obj['action']=='hold' and weight==10) or
                                       (obj['action']=='test' and weight in options)):
@@ -116,17 +176,20 @@ PROVIDERS = {
 
 def build_request(provider, packet, model):
     summary=json.dumps(packet,ensure_ascii=False,allow_nan=False,separators=(',',':'))
+    allocation=packet.get('mode')==ALLOCATION_MODE
+    guide=ALLOCATION_GUIDE if allocation else GUIDE
+    schema=ALLOCATION_SCHEMA if allocation else SCHEMA
     if provider=='openai':
-        body={'model':model,'store':False,'max_output_tokens':1600,'instructions':GUIDE,
+        body={'model':model,'store':False,'max_output_tokens':1600,'instructions':guide,
               'input':summary,
-              'text':{'format':{'type':'json_schema','name':'strategy_review','schema':SCHEMA,'strict':True}}}
+              'text':{'format':{'type':'json_schema','name':'strategy_review','schema':schema,'strict':True}}}
         if model==OPENAI_MODEL:
             body['reasoning']={'effort':OPENAI_EFFORT}
         return body
     if provider not in ('qwen','deepseek'):
         raise ValueError('未知的复核平台。')
     params={'model':model,'max_tokens':600,'stream':False,
-            'messages':[{'role':'system','content':GUIDE},
+            'messages':[{'role':'system','content':guide},
                         {'role':'user','content':summary}],
             'response_format':{'type':'json_object'}}
     if provider=='qwen':

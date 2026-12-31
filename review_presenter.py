@@ -22,7 +22,8 @@ import warnings
 import webbrowser
 from urllib.parse import urlsplit
 
-from strategy_reviewer import OPENAI_MODEL, OPENAI_EFFORT, PROVIDERS, request_once, validate_packet
+from strategy_reviewer import (ALLOCATION_MODE, OPENAI_MODEL, OPENAI_EFFORT,
+                               PROVIDERS, request_once, validate_packet)
 
 
 ROOT=Path(__file__).resolve().parent
@@ -88,8 +89,10 @@ def native_approval(provider,packet,used,*,configured_model=None):
     """Independent local action: no browser can confirm for the presenter."""
     name,model,_,_=PROVIDERS[provider]
     model=configured_model or model
+    details=('含逐一移除四项子策略的回测差值。' if packet.get('mode')==ALLOCATION_MODE
+             else f'含 {len(packet["prior"])} 条此前试验差值。')
     message=(f'本次将发送至 {model_label(name,model)}\n检查月 {packet["month"]}，市场收益 {packet["marketReturn"]:.2%}，'
-             f'含 {len(packet["prior"])} 条此前试验差值。\n\n仅发送复核说明和数字摘要，不含持仓与日志。'
+             f'{details}\n\n仅发送复核说明和数字摘要，不含持仓与日志。'
              f'本次可能计费。本机已预留 {used["used"]}/{used["max"]} 次，含失败请求。\n\n'
              '仅在你刚刚亲自发起复核时允许。')
     if sys.platform=='darwin':

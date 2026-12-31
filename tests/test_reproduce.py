@@ -1,16 +1,75 @@
-"""Regression tests for the standalone monthly reproduction. No upstream files."""
+"""Regression tests for the standalone monthly reproduction. Uses only bundled data."""
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
 from strategy import reproduce as r
+from tools import build_r1_review as review
 
 
 class ReproductionTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((r.TABLES / "review.json").read_bytes())
         self.exhibit = json.loads((r.TABLES / "exhibits.json").read_bytes())
+
+    def test_snapshot_matches_data_version(self):
+        self.assertEqual(review.COMMIT, r.REV)
+        self.assertEqual(self.data['meta']['commit'], review.COMMIT)
+        for source in self.data['sources']:
+            self.assertTrue((r.ROOT / source['path']).is_file(), source["path"])
+            self.assertNotIn("url", source)
+
+    @unittest.skipUnless(review.WITH_RESEARCH_FILES, "需要课程包的汇总表")
+    def test_rebuild_from_local_csv(self):
+        def equal(actual, expected):
+            if isinstance(expected, dict):
+                self.assertEqual(actual.keys(), expected.keys())
+                for key in expected:
+                    equal(actual[key], expected[key])
+            elif isinstance(expected, list):
+                self.assertEqual(len(actual), len(expected))
+                for a, b in zip(actual, expected):
+                    equal(a, b)
+            elif isinstance(expected, float):
+                self.assertAlmostEqual(actual, expected, delta=1e-12)
+            else:
+                self.assertEqual(actual, expected)
+        equal(review.snapshot(), self.data)
+
+    @unittest.skipUnless(review.WITH_RESEARCH_FILES, "需要课程包的汇总表")
+    def test_bundled_accounts(self):
+        tables = r.parse_tables(lambda name: (review.SOURCE / name).read_bytes())
+        out = r.run(self.data, self.exhibit, tables)
+        self.assertAlmostEqual(out["V10", 10]["sharpe"], 1.80343071617892)
+
+    @unittest.skipUnless(review.WITH_RESEARCH_FILES, "需要课程包的汇总表")
+    def test_rejects_wrong_forecast_contribution(self):
+        tables = r.parse_tables(lambda name: (review.SOURCE / name).read_bytes())
+        self.exhibit["budget"]["forecast"][0] += .01
+        self.exhibit["budget"]["forecast"][3] -= .01
+        with self.assertRaisesRegex(ValueError, "预测方差贡献"):
+            r.run(self.data, self.exhibit, tables)
+
+    def test_corrupt_source_fails_before_rebuild(self):
+        with tempfile.TemporaryDirectory() as folder:
+            name = review.EVIDENCE + 'wealth.csv'
+            path = Path(folder) / name
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'wealth.csv'):
+                review.snapshot(Path(folder))
+
+    def test_capacity_limits_and_participation(self):
+        rows = self.data['oos']['capacity']
+        review.check_capacity(rows)
+        for field in ('conditional_aum_5pct_p90', 'worst_order_aum_5pct',
+                      'participation_max', 'weighted_participation_p90', 'orders'):
+            with self.subTest(field=field):
+                changed = [dict(row) for row in rows]
+                changed[2][field] *= 1.05
+                with self.assertRaises(ValueError):
+                    review.check_capacity(changed)
 
     def test_published_results(self):
         stats = r.run(self.data, self.exhibit)

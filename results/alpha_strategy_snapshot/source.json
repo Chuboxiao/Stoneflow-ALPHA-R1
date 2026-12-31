@@ -1,5 +1,6 @@
 {
-  "repository": "XinghaoCui/ALPHA-STRATEGY",
+  "experiment": "五策略对照实验",
+  "author": "崔兴昊",
   "commit": "0eca2216a209fb51b7858fb8d629dfd0e2d71478",
   "original_commit": "dc9a953264c4d8a040f68a83e64942ba6bca0066",
   "branch": "main",
